@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
   // Every address keeps the live site's style: no trailing slash.
   trailingSlash: false,
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [65, 75, 85, 90],
-    deviceSizes: [400, 640, 828, 1080, 1280, 1600, 1920, 2560],
+    // Pictures are served as the files they are (already compressed WebP), not through the host's
+    // image service: a preview behind a login wall or an account over its image quota shows no pictures otherwise.
+    unoptimized: true,
     remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
   },
   async headers() {
