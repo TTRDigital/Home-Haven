@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   const fields: Record<string, string> = {};
   for (const f of form.fields) {
     const raw = String(body.fields?.[f.id] ?? "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, " ").trim().slice(0, 2000);
-    if (f.required && !raw) return reply(false, `Please fill in ${f.label || f.placeholder || "all required fields"}.`, 422);
+    if (f.required && !raw) return reply(false, `Please fill in: ${f.label || f.placeholder || f.id}`, 422);
     if (!raw) continue;
     const label = f.label || f.id;
     fields[label] = f.type === "acceptance" ? "on" : raw;

@@ -56,7 +56,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
     for (const f of form.fields) {
       const v = f.type === "checks" ? data.getAll(f.id).map(String).join(", ") : f.type === "acceptance" ? (data.get(f.id) ? "on" : "") : String(data.get(f.id) ?? "").trim();
       if (v) fields[f.id] = v;
-      else if (f.required) { setStatus("error"); setError(`Please fill in ${f.label}.`); return; }
+      else if (f.required) { setStatus("error"); setError(`Please fill in: ${f.label}`); return; }
     }
     setStatus("sending");
     setError("");
