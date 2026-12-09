@@ -1,0 +1,111 @@
+import "server-only";
+
+import { ghlPayload, ttrOsPayload, pick, type Lead } from "./lead-payload";
+
+export type { Lead };
+
+/**
+ * Delivers a website form submission, server-side. Every destination is optional and
+ * configured with environment variables only (see .env.example); no address is kept in the code:
+ * - GHL_WEBHOOK_URL: the client's GoHighLevel inbound webhook (flat JSON)
+ * - NEXT_PUBLIC_TTR_SITE_KEY (+ NEXT_PUBLIC_TTR_OS_URL): the TTR OS lead copy (POST /api/site/form, the same
+ *   endpoint and fields the TTR OS tracker uses on the live site; the site's forms carry data-ttr-skip so the
+ *   tracker does not send a second copy)
+ * - RESEND_API_KEY + LEAD_EMAIL_TO (+ LEAD_EMAIL_FROM): email notification
+ * A test lead (name starting "TTR TEST") is tagged "ttr-test" in GoHighLevel and marked TEST in TTR OS.
+ */
+
+const ORIGIN = "https://www.homehavenct.com";
+
+function clean(v: string | undefined) {
+  return v?.trim().replace(/^["']|["']$/g, "").trim() || "";
+}
+
+async function post(url: string, init: RequestInit) {
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), cache: "no-store" });
+      if (res.ok) return;
+      last = new Error(`${url} answered ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (err) {
+      last = err;
+    }
+    await new Promise((r) => setTimeout(r, 600));
+  }
+  throw last;
+}
+
+export async function deliverLead(lead: Lead) {
+  const f = lead.fields;
+  const name = ghlPayload(lead).name;
+  const email = pick(f, /e-?mail/i);
+  const tasks: Promise<void>[] = [];
+
+  const webhook = clean(process.env.GHL_WEBHOOK_URL);
+  if (/^https?:\/\//.test(webhook)) {
+    tasks.push(post(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ghlPayload(lead)) }));
+  }
+
+  // Read by name at run time (a NEXT_PUBLIC_ value would otherwise be fixed at build time)
+  const siteKey = clean(process.env["NEXT_PUBLIC_TTR_SITE_KEY"]);
+  if (siteKey) {
+    const os = (clean(process.env["NEXT_PUBLIC_TTR_OS_URL"]) || "https://portal.ttrdigitalmarketing.com").replace(/\/$/, "");
+    tasks.push(
+      post(`${os}/api/site/form`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": lead.userAgent || "Mozilla/5.0 (homehavenct.com form)", ...(lead.ip ? { "X-Forwarded-For": lead.ip } : {}), Origin: ORIGIN },
+        body: ttrOsPayload(lead, siteKey),
+      }),
+    );
+  }
+
+  const resendKey = clean(process.env.RESEND_API_KEY);
+  const to = clean(process.env.LEAD_EMAIL_TO);
+  if (resendKey && to) {
+    const rows = Object.entries(f)
+      .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`)
+      .join("");
+    tasks.push(
+      post("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: clean(process.env.LEAD_EMAIL_FROM) || "Home Haven Website <onboarding@resend.dev>",
+          to: to.split(/[,;]\s*/),
+          reply_to: email || undefined,
+          subject: `New ${lead.form || "website"} submission${name ? ` from ${name}` : ""}`,
+          html: `<p>New submission on <a href="${esc(lead.page)}">${esc(lead.page)}</a></p><table>${rows}</table>`,
+        }),
+      }),
+    );
+  }
+
+  if (!tasks.length) {
+    console.warn("[lead] No delivery configured (GHL_WEBHOOK_URL, NEXT_PUBLIC_TTR_SITE_KEY or RESEND_API_KEY + LEAD_EMAIL_TO). Form:", lead.form);
+    return false;
+  }
+  const results = await Promise.allSettled(tasks);
+  const failed = results.filter((r) => r.status === "rejected");
+  for (const r of failed) console.error("[lead] delivery failed", (r as PromiseRejectedResult).reason);
+  return failed.length < results.length;
+}
+
+function esc(s: string) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export async function verifyRecaptcha(token: string | null, ip?: string | null) {
+  const secret = clean(process.env.RECAPTCHA_SECRET_KEY);
+  if (!secret) return true; // not configured: accept
+  if (!token) return false;
+  const body = new URLSearchParams({ secret, response: token, ...(ip ? { remoteip: ip } : {}) });
+  try {
+    const res = await fetch("https://www.google.com/recaptcha/api/siteverify", { method: "POST", body, signal: AbortSignal.timeout(6000) });
+    const json = (await res.json()) as { success?: boolean };
+    return Boolean(json.success);
+  } catch {
+    return true; // Google unreachable: do not lose the lead
+  }
+}

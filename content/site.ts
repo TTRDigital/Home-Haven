@@ -1,0 +1,55 @@
+/**
+ * Built-in copy of the live site (homehavenct.com), used whenever Sanity is empty or unreachable.
+ * Pages come from the live site's words (generated file); business facts are below.
+ * Location is town and ZIP only: the live site shows a P.O. box, which is not shown here.
+ */
+import { legacyPages } from "./legacy/site.data.ts";
+import { QUOTE_FORM } from "../lib/forms.ts";
+import type { Page, SiteSettings } from "@/lib/types";
+
+/** Service pages, in menu order (schema services, the home page's service list). */
+export const servicePaths = ["/new-page", "/siding", "/new-page-1", "/decks", "/baths-and-showers"];
+
+export const fallbackPages = legacyPages as unknown as Page[];
+
+const services = [
+  { label: "Roof Replacements", href: "/new-page" },
+  { label: "Siding", href: "/siding" },
+  { label: "Windows", href: "/new-page-1" },
+  { label: "Decks", href: "/decks" },
+  { label: "Baths and Showers", href: "/baths-and-showers" },
+];
+
+export const fallbackSettings: SiteSettings = {
+  businessName: "Home Haven Roofing and Restoration",
+  phone: "(203) 507-3686",
+  phoneE164: "+12035073686",
+  email: "nick@homehavenct.com",
+  locality: "Hamden",
+  region: "CT",
+  postalCode: "06518",
+  tagline: "A home’s haven starts from above.",
+  // The live site shows no opening hours, service-area list or social profiles
+  hours: [],
+  areaServed: [],
+  socials: [],
+  // The live menu: same labels, same pages
+  headerNav: [
+    { label: "Home", href: "/" },
+    { label: "About Us", href: "/about" },
+    { label: "Services", href: "/new-page", children: services },
+    { label: "FAQ", href: "/faq-1" },
+  ],
+  headerCta: { label: "Get Free Quote", formKey: QUOTE_FORM.formKey },
+  footerNav: [
+    { label: "Home", href: "/" },
+    { label: "About Us", href: "/about" },
+    { label: "FAQ", href: "/faq-1" },
+    { label: "Contact", href: "/contact-5" },
+  ],
+  popupHeading: "Get a Free Estimate",
+  forms: [QUOTE_FORM],
+  logo: { src: "/images/brand/logo.png", alt: "Home Haven Roofing and Restoration", width: 560, height: 488 },
+  defaultOgImage: "/images/site/roof-aerial.webp",
+  authors: [],
+};

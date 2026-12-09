@@ -1,0 +1,83 @@
+[
+ {
+  "src": "/images/site/roof-aerial.webp",
+  "alt": "Dark shingle roof on a two-storey home, seen from above",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "roof"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/crew-drawing.webp",
+  "alt": "Drawing of two Home Haven crew members looking at a house",
+  "width": 1024,
+  "height": 1536,
+  "tags": [
+   "crew"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/roof-shingles.webp",
+  "alt": "Close-up of architectural asphalt shingles at a roof edge",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "roof",
+   "shingles"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/siding.webp",
+  "alt": "Grey lap siding with white corner trim above a stone base",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "siding"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/windows.webp",
+  "alt": "White double-hung windows set in green siding",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "windows"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/deck.webp",
+  "alt": "Composite deck with white railings, step lights and seating",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "deck"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/shower.webp",
+  "alt": "Tiled walk-in shower with a glass door, niche and bench",
+  "width": 1024,
+  "height": 1536,
+  "tags": [
+   "bath"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/connecticut-map.webp",
+  "alt": "Outline of Connecticut with a pin near Hamden and the words Proudly Serving The State of Connecticut",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "map"
+  ],
+  "placeholder": false
+ }
+]
