@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/content";
 export default async function NotFound() {
   const s = await getSettings();
   return (
-    <section className="wrap section">
+    <section className="wrap section !pt-44">
       <p className="eyebrow">404</p>
       <h1 className="h1 mt-5 max-w-2xl">Page not found</h1>
       <div className="mt-10 flex flex-wrap gap-3">

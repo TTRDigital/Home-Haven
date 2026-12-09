@@ -28,10 +28,6 @@ export function Header({ settings }: Props) {
   // A new page closes the menus
   useEffect(() => { const t = setTimeout(() => { setOpen(false); setDrop(null); }, 0); return () => clearTimeout(t); }, [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
-  useEffect(() => {
     if (!drop) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrop(null); };
     const onDown = (e: MouseEvent) => { if (!navRef.current?.contains(e.target as Node)) setDrop(null); };
@@ -44,10 +40,10 @@ export function Header({ settings }: Props) {
   const link = "relative py-2 text-[15px] font-medium text-ink transition-colors hover:text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
 
   return (
-    <header className={`sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-[border-color,box-shadow] duration-300 ${scrolled ? "border-rule shadow-[0_8px_30px_-24px_rgb(43_45_47/0.5)]" : "border-transparent"}`}>
-      <div className="wrap flex h-[68px] items-center gap-6 md:h-[88px] lg:gap-9">
+    <header className="fixed inset-x-2 top-2 z-40 md:inset-x-3 md:top-3">
+      <div className={`mx-auto flex h-[64px] max-w-[1320px] items-center gap-5 rounded-full border bg-white/92 pl-5 pr-2.5 backdrop-blur-md transition-shadow duration-300 md:h-[76px] md:pl-8 md:pr-4 lg:gap-9 ${scrolled || open ? "border-rule shadow-[0_18px_50px_-28px_rgb(31_33_35/0.55)]" : "border-white/60 shadow-[0_18px_50px_-34px_rgb(31_33_35/0.5)]"}`}>
         <Link href="/" aria-label={settings.businessName} className="shrink-0">
-          {settings.logo && <Image src={settings.logo.src} alt={settings.logo.alt} width={settings.logo.width} height={settings.logo.height} priority className="h-[54px] w-auto md:h-[70px]" sizes="90px" />}
+          {settings.logo && <Image src={settings.logo.src} alt={settings.logo.alt} width={settings.logo.width} height={settings.logo.height} priority className="h-[46px] w-auto mix-blend-multiply md:h-[58px]" sizes="90px" />}
         </Link>
 
         <nav ref={navRef} aria-label="Main" className="ml-auto hidden items-center gap-8 lg:flex">
@@ -80,14 +76,14 @@ export function Header({ settings }: Props) {
         <a href={telHref(settings.phoneE164)} className="ml-auto hidden whitespace-nowrap font-semibold text-ink transition-colors hover:text-accent md:block lg:ml-0">{settings.phone}</a>
         <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-sm hidden md:inline-flex">{settings.headerCta.label}</QuoteButton>
 
-        <button type="button" className="ml-auto grid h-11 w-11 place-items-center rounded-full border border-rule text-ink md:ml-0 lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
+        <button type="button" className="ml-auto grid h-11 w-11 place-items-center rounded-full bg-accent text-white md:ml-0 lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
           <Icon name={open ? "close" : "menu"} className="h-5 w-5" />
         </button>
       </div>
 
       {/* Phone and tablet menu */}
-      <div id="mobile-menu" hidden={!open} className="fixed inset-x-0 bottom-0 top-[68px] z-40 overflow-y-auto bg-white md:top-[88px] lg:hidden">
-        <nav aria-label="Main" className="wrap pb-32 pt-4">
+      <div id="mobile-menu" hidden={!open} className="mx-auto mt-2 max-h-[calc(100dvh-170px)] max-w-[1320px] overflow-y-auto rounded-[28px] border border-rule bg-white shadow-[0_30px_80px_-40px_rgb(31_33_35/0.6)] lg:hidden">
+        <nav aria-label="Main" className="px-6 pb-6 pt-2">
           <ul>
             {settings.headerNav.map((item) => (
               <li key={item.label} className="border-b border-rule">
