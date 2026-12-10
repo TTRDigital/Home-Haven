@@ -104,11 +104,8 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* ---- Second version (/v2): bolder. Deep navy, a copper accent, heavy sans headings, more to look at. ---- */
 .v2 { --color-accent: #1b2a3a; --color-ink: #141d28; --color-night: #101822; --color-sand: #d99a52; --color-tint: #f1f4f7; --color-rule: #dfe4ea; --color-soft: #c07f3a; }
-.v2 .h1, .v2 .h2, .v2 .h3 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.04em; }
-.v2 .h1 { font-size: clamp(2.7rem, 6vw, 5.4rem); line-height: 1; }
-.v2 .h2 { font-size: clamp(2.1rem, 4vw, 3.5rem); line-height: 1.03; }
-.v2 .h1 em, .v2 .h2 em { font-style: normal; color: var(--color-sand); }
-.v2 .btn { border-radius: 14px; }
+.v2 .h1 em, .v2 .h2 em { color: var(--color-soft); }
+.v2 .on-dark .h1 em, .v2 .on-dark .h2 em { color: var(--color-sand); }
 .v2 .btn-copper { background: var(--color-sand); color: #101822; }
 .v2 .btn-copper:hover { background: #e7ad69; }
 .v2 .chip { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; background: rgb(217 154 82 / 0.16); color: var(--color-soft); }
