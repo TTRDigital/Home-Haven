@@ -114,3 +114,4 @@ details > summary::-webkit-details-marker { display: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
 .marquee:hover { animation-play-state: paused; }
+@media (max-width: 640px) { .v2 .chip { font-size: 10.5px; letter-spacing: 0.12em; padding: 7px 13px; } }

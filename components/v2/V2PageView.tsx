@@ -38,6 +38,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
   const servicePages = home || page.path === "/about" ? await Promise.all((group?.children || []).map((c) => getPage(c.href))) : [];
   const roof = home ? await getPage("/new-page") : undefined;
   const why = roof?.sections.find((s) => /^why choose/i.test(heading(s)?.text || ""));
+  const facts = (why?.atoms.find(is("list"))?.items || []).slice(0, 3).map((it) => plainText(it.body as never));
   const faqPage = home ? await getPage("/faq-1") : undefined;
   const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
@@ -48,7 +49,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
 
   return (
     <div className="v2">
-      <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} home={home} />
+      <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} facts={facts} />
       {group && <Strip items={group.children!.map((c) => c.label)} />}
       {sections.slice(0, cut).map(view)}
       {group && servicePages.length > 0 && (
@@ -68,33 +69,35 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
 
 const plainHeading = (p: Page) => p.sections.flatMap((s) => s.atoms).find(is("hdg"))?.text || p.title;
 
-/** Banner: the photo edge to edge under a navy wash, the headline on the left and the quote form on the right. */
-function Hero({ lead, image, label, settings, home }: { lead: Atom[]; image: ImgT | null; label: string; settings: SiteSettings; home: boolean }) {
+/** Banner: the photo edge to edge, everything centred on it, and on the home page three facts on a glass bar at its foot. */
+function Hero({ lead, image, label, settings, facts }: { lead: Atom[]; image: ImgT | null; label: string; settings: SiteSettings; facts: string[] }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
-  const form = settings.forms[0];
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night">
       {image && <Img image={image} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover" />}
-      <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(100deg, rgba(16,24,34,.94) 0%, rgba(16,24,34,.82) 38%, rgba(16,24,34,.45) 70%, rgba(16,24,34,.35) 100%)" }} />
-      <div className="wrap grid items-center gap-10 pb-14 pt-36 lg:min-h-[100svh] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16 lg:pb-20 lg:pt-40">
-        <div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(16,24,34,.62) 0%, rgba(16,24,34,.5) 45%, rgba(16,24,34,.78) 100%)" }} />
+      <div className={`wrap flex flex-col items-center pt-36 text-center lg:pt-44 ${facts.length ? "min-h-[92svh] pb-10" : "pb-20 lg:pb-28"}`}>
+        <div className="my-auto flex flex-col items-center">
           {label && <p className="chip rise" style={delay(100)}>{label}</p>}
-          {h1 && <h1 className="h1 rise mt-6" style={delay(200)}><Accent text={h1.text} /></h1>}
-          {sub && <h2 className="rise mt-5 max-w-[620px] text-[1.3rem] font-semibold leading-snug text-white md:text-[1.6rem]" style={delay(300)}>{sub.text}</h2>}
-          {text && <div className="lede rise mt-5 line-clamp-4 max-w-[560px] md:line-clamp-none" style={delay(380)}><RichText value={text.body} /></div>}
-          <div className="rise mt-8 flex flex-col gap-3 sm:flex-row" style={delay(460)}>
-            <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-copper lg:hidden">{settings.headerCta.label}</QuoteButton>
+          {h1 && <h1 className="h1 rise mt-7 max-w-[1000px] !text-[clamp(2.9rem,7.4vw,6.6rem)] !leading-[1.02]" style={delay(200)}><Accent text={h1.text} /></h1>}
+          {sub && <h2 className="rise mt-6 max-w-[680px] font-serif text-[1.35rem] leading-snug text-white md:text-[1.7rem]" style={delay(300)}>{sub.text}</h2>}
+          {text && <div className="lede rise mt-6 line-clamp-4 max-w-[640px] md:line-clamp-none" style={delay(380)}><RichText value={text.body} /></div>}
+          <div className="rise mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row" style={delay(460)}>
+            <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-copper">{settings.headerCta.label}</QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
-            {!home && <Link href={V2} className="btn btn-glass hidden lg:inline-flex">Home</Link>}
           </div>
         </div>
-        {form && (
-          <div className="rise hidden rounded-[28px] bg-white p-8 text-body shadow-[0_50px_100px_-40px_rgb(0_0_0/0.7)] lg:block" style={delay(520)}>
-            <p className="h3 mb-6 !text-[1.7rem] !text-ink">{settings.popupHeading}</p>
-            <LeadForm form={form} phone={settings.phone} />
-          </div>
+        {facts.length > 0 && (
+          <ul className="rise mt-12 grid w-full max-w-[1080px] rounded-[24px] border border-white/15 bg-white/10 text-left backdrop-blur-md sm:grid-cols-3" style={delay(600)}>
+            {facts.map((f, i) => (
+              <li key={i} className="flex items-center gap-4 border-white/15 px-6 py-4 max-sm:border-t max-sm:first:border-t-0 sm:border-l sm:py-6 sm:first:border-l-0">
+                <span className="font-serif text-[1.5rem] italic text-sand">{two(i + 1)}</span>
+                <span className="text-[15px] font-medium leading-snug text-white">{f}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </section>
