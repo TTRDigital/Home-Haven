@@ -9,10 +9,10 @@ import { telHref } from "@/lib/site";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Icon } from "@/components/ui/Icon";
 
-type Props = { settings: Pick<SiteSettings, "businessName" | "phone" | "phoneE164" | "headerNav" | "headerCta" | "logo"> };
+type Props = { settings: Pick<SiteSettings, "businessName" | "phone" | "phoneE164" | "headerNav" | "headerCta" | "logo">; home?: string };
 
 /** Sticky white header: logo, the live menu, the phone number and the quote button. */
-export function Header({ settings }: Props) {
+export function Header({ settings, home = "/" }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [drop, setDrop] = useState<string | null>(null);
@@ -36,13 +36,13 @@ export function Header({ settings }: Props) {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mousedown", onDown); };
   }, [drop]);
 
-  const current = (href: string) => (href === "/" ? pathname === "/" : pathname === href);
+  const current = (href: string) => pathname === href;
   const link = "relative py-2 text-[15px] font-medium text-ink transition-colors hover:text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
 
   return (
     <header className="fixed inset-x-4 top-4 z-40 md:inset-x-10 md:top-7">
       <div className={`mx-auto flex h-[60px] max-w-[1200px] items-center gap-5 rounded-full border bg-white/92 pl-5 pr-2.5 backdrop-blur-md transition-shadow duration-300 md:h-[72px] md:pl-7 md:pr-3.5 lg:gap-9 ${scrolled || open ? "border-rule shadow-[0_18px_50px_-28px_rgb(31_33_35/0.55)]" : "border-white/60 shadow-[0_18px_50px_-34px_rgb(31_33_35/0.5)]"}`}>
-        <Link href="/" aria-label={settings.businessName} className="shrink-0">
+        <Link href={home} aria-label={settings.businessName} className="shrink-0">
           {settings.logo && <Image src={settings.logo.src} alt={settings.logo.alt} width={settings.logo.width} height={settings.logo.height} priority className="h-[46px] w-auto mix-blend-multiply md:h-[58px]" sizes="90px" />}
         </Link>
 

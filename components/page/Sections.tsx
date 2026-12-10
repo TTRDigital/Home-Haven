@@ -319,6 +319,8 @@ function Cta({ s, ctx, form }: { s: Section; ctx: Ctx; form?: FormDef }) {
 }
 
 /** One section of the page, laid out by what it holds. */
+export { Heading, Texts, is, heading, split, two, delay };
+
 export function SectionView({ s, ctx }: { s: Section; ctx: Ctx }) {
   switch (layoutOf(s)) {
     case "cta": return <Cta s={s} ctx={ctx} form={ctx.settings.forms.find((f) => f.formKey === s.atoms.find(is("form"))?.formKey) || ctx.settings.forms[0]} />;

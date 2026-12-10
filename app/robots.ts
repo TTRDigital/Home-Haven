@@ -4,7 +4,7 @@ import { absUrl } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   // Staging and preview hosts are kept out of search by an X-Robots-Tag: noindex header (next.config.ts).
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/studio", "/api/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/studio", "/api/", "/v2"] }],
     sitemap: absUrl("/sitemap.xml"),
   };
 }

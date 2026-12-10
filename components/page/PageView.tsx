@@ -26,13 +26,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
     else if (!rest.length && a._type === "rt" && paras === 0) { lead.push(a); paras++; }
     else rest.push(a);
   }
-  let sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others];
-  // Home: the banner has only the H1 on the live page, so the About section's first paragraph opens the page
-  if (home && !paras && sections[0]) {
-    const i = sections[0].atoms.findIndex((a) => a._type === "rt");
-    if (i >= 0) { lead.push(sections[0].atoms[i]); sections = [{ ...sections[0], atoms: sections[0].atoms.filter((_, j) => j !== i) }, ...sections.slice(1)]; }
-  }
-
+  const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others];
   const photo = page.heroImage || pagePhoto();
   const facts = home ? await homeFacts() : [];
   const menuLabel = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label;
@@ -47,7 +41,8 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
 
   return (
     <>
-      <Banner lead={lead} image={photo} eyebrow={home ? settings.tagline : menuLabel || page.title} settings={settings} tall={home} facts={facts} />
+      <Banner lead={lead} image={photo} eyebrow={home ? settings.tagline : menuLabel || page.title} settings={settings} tall={home} />
+      {facts.length > 0 && <Facts items={facts} />}
       {sections.slice(0, cut).map(view)}
       {services.length > 0 && <Services label={settings.headerNav.find((n) => n.children?.length)?.label || ""} cards={services} />}
       {home && <Gallery images={galleryPhotos()} />}
@@ -57,7 +52,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
 }
 
 /** Full photo banner in a rounded frame: the headline sits on the photo, bottom left; the words and buttons bottom right. */
-function Banner({ lead, image, eyebrow, settings, tall, facts }: { lead: Atom[]; image: ImgT | null; eyebrow?: string; settings: SiteSettings; tall: boolean; facts: string[] }) {
+function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image: ImgT | null; eyebrow?: string; settings: SiteSettings; tall: boolean }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
@@ -73,30 +68,35 @@ function Banner({ lead, image, eyebrow, settings, tall, facts }: { lead: Atom[];
             {h1 && <h1 className="h1 rise mt-5" style={d(200)}><Accent text={h1.text} /></h1>}
             {sub && <h2 className="rise mt-5 max-w-[640px] font-serif text-[1.5rem] italic leading-snug text-sand md:text-[2rem]" style={d(320)}>{sub.text}</h2>}
           </div>
-          <div className="rise lg:pb-2" style={d(420)}>
+          <div className={`rise lg:pb-2 ${text ? "" : "lg:col-start-1"}`} style={d(420)}>
             {text && <div className="lede line-clamp-4 max-w-[520px] text-white/85 md:line-clamp-none"><RichText value={text.body} /></div>}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className={`flex flex-col gap-3 sm:flex-row ${text ? "mt-7" : ""}`}>
               <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-white">{settings.headerCta.label}</QuoteButton>
               <a href={telHref(settings.phoneE164)} className="btn btn-glass">{settings.phone}</a>
             </div>
           </div>
         </div>
-        {facts.length > 0 && (
-          <ul className="wrap rise grid border-t border-white/20 md:grid-cols-3" style={d(560)}>
-            {facts.map((t, i) => (
-              <li key={t} className={`flex items-center gap-4 py-4 text-[15.5px] font-medium text-white md:py-6 ${i ? "border-t border-white/15 md:border-l md:border-t-0 md:pl-8" : ""}`}>
-                <span className="font-serif text-[1.05rem] italic text-sand">{String(i + 1).padStart(2, "0")}</span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );
 }
 
-/** Three plain facts in the home banner: the first lines of the roof page's "Why Choose" list (the live site's words). */
+function Facts({ items }: { items: string[] }) {
+  return (
+    <section className="bg-paper" aria-label="Home Haven">
+      <ul className="wrap grid md:grid-cols-3">
+        {items.map((t, i) => (
+          <li key={t} className={`flex items-center gap-4 py-5 font-medium text-ink md:py-8 ${i ? "border-t border-rule md:border-l md:border-t-0 md:pl-8" : ""}`}>
+            <span className="font-serif text-[1.3rem] italic text-soft">{String(i + 1).padStart(2, "0")}</span>
+            {t}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Three plain facts under the home banner: the first lines of the roof page's "Why Choose" list (the live site's words). */
 async function homeFacts(): Promise<string[]> {
   const roof = await getPage("/new-page");
   const why = roof?.sections.find((s) => s.atoms.some((a) => a._type === "hdg" && /^why choose/i.test(a.text)));
