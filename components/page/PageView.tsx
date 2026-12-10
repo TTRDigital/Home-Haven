@@ -67,7 +67,7 @@ function Banner({ lead, image, eyebrow, settings, tall, facts }: { lead: Atom[];
       <div className={`on-dark relative isolate flex flex-col justify-end overflow-hidden rounded-[28px] bg-night md:rounded-[36px] ${tall ? "min-h-[calc(100svh-16px)] md:min-h-[calc(100svh-24px)]" : "min-h-[620px] md:min-h-[min(820px,calc(100svh-24px))]"}`}>
         {image && <Img image={image} fill priority sizes="100vw" quality={90} className="hero-zoom -z-20 object-cover" />}
         <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(20,22,24,.45) 0%, rgba(20,22,24,.1) 24%, rgba(20,22,24,.38) 50%, rgba(20,22,24,.9) 100%)" }} />
-        <div className="wrap grid gap-8 pb-7 pt-32 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:pb-14">
+        <div className="wrap grid gap-8 pb-7 pt-36 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:pb-14">
           <div>
             {eyebrow && <p className="eyebrow rise" style={d(100)}>{eyebrow}</p>}
             {h1 && <h1 className="h1 rise mt-5" style={d(200)}><Accent text={h1.text} /></h1>}

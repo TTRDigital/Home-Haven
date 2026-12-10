@@ -40,8 +40,8 @@ export function Header({ settings }: Props) {
   const link = "relative py-2 text-[15px] font-medium text-ink transition-colors hover:text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100";
 
   return (
-    <header className="fixed inset-x-2 top-2 z-40 md:inset-x-3 md:top-3">
-      <div className={`mx-auto flex h-[64px] max-w-[1320px] items-center gap-5 rounded-full border bg-white/92 pl-5 pr-2.5 backdrop-blur-md transition-shadow duration-300 md:h-[76px] md:pl-8 md:pr-4 lg:gap-9 ${scrolled || open ? "border-rule shadow-[0_18px_50px_-28px_rgb(31_33_35/0.55)]" : "border-white/60 shadow-[0_18px_50px_-34px_rgb(31_33_35/0.5)]"}`}>
+    <header className="fixed inset-x-4 top-4 z-40 md:inset-x-10 md:top-7">
+      <div className={`mx-auto flex h-[60px] max-w-[1200px] items-center gap-5 rounded-full border bg-white/92 pl-5 pr-2.5 backdrop-blur-md transition-shadow duration-300 md:h-[72px] md:pl-7 md:pr-3.5 lg:gap-9 ${scrolled || open ? "border-rule shadow-[0_18px_50px_-28px_rgb(31_33_35/0.55)]" : "border-white/60 shadow-[0_18px_50px_-34px_rgb(31_33_35/0.5)]"}`}>
         <Link href="/" aria-label={settings.businessName} className="shrink-0">
           {settings.logo && <Image src={settings.logo.src} alt={settings.logo.alt} width={settings.logo.width} height={settings.logo.height} priority className="h-[46px] w-auto mix-blend-multiply md:h-[58px]" sizes="90px" />}
         </Link>
@@ -82,7 +82,7 @@ export function Header({ settings }: Props) {
       </div>
 
       {/* Phone and tablet menu */}
-      <div id="mobile-menu" hidden={!open} className="mx-auto mt-2 max-h-[calc(100dvh-170px)] max-w-[1320px] overflow-y-auto rounded-[28px] border border-rule bg-white shadow-[0_30px_80px_-40px_rgb(31_33_35/0.6)] lg:hidden">
+      <div id="mobile-menu" hidden={!open} className="mx-auto mt-2 max-h-[calc(100dvh-170px)] max-w-[1200px] overflow-y-auto rounded-[28px] border border-rule bg-white shadow-[0_30px_80px_-40px_rgb(31_33_35/0.6)] lg:hidden">
         <nav aria-label="Main" className="px-6 pb-6 pt-2">
           <ul>
             {settings.headerNav.map((item) => (
