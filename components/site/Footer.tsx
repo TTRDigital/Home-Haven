@@ -22,7 +22,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
       </div>
       <div className="wrap mt-16 grid gap-12 border-t border-white/15 py-14 md:mt-24 md:grid-cols-[1.3fr_1fr_1fr_1.1fr] md:py-16">
         <div>
-          {s.logo && <span className="inline-block rounded-[22px] bg-white p-3"><Image src={s.logo.src} alt={s.logo.alt} width={s.logo.width} height={s.logo.height} className="h-[84px] w-auto" sizes="110px" /></span>}
+          <span className="flex items-center gap-3"><Image src="/images/brand/mark-light.png" alt="" width={397} height={263} unoptimized className="h-14 w-auto" /><Image src="/images/brand/wordmark-light.png" alt={s.logo?.alt || s.businessName} width={560} height={62} unoptimized className="h-[19px] w-auto" /></span>
         </div>
         <nav aria-label="Footer">
           <p className={head}>{s.businessName.split(" ").slice(0, 2).join(" ")}</p>

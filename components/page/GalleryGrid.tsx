@@ -15,7 +15,7 @@ export function GalleryGrid({ images, head }: { images: ImgT[]; head: React.Reac
   const n = images.length;
   const step = (d: number) => setActive((i) => (i + d + n) % n);
   const two = (x: number) => String(x).padStart(2, "0");
-  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-rule bg-white text-ink transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-white";
+  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-rule bg-white text-ink transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-night";
   return (
     <>
       <div className="flex items-end justify-between gap-6">

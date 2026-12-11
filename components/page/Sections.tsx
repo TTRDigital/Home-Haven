@@ -7,13 +7,15 @@ import { Icon } from "@/components/ui/Icon";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "./Accent";
+import { Checklist, StepList } from "./ScrollList";
 
 /**
  * The page layout engine: each section of a page is laid out by what it holds, not by a
- * template per page. The section with the form closes the page; questions become an accordion;
- * numbered steps become flash cards that pile up on scroll; a "Why choose" list sits on a photo;
- * other lists become numbered points (light and dark bands in turn); a section with a picture
- * is a split; anything else is a large statement.
+ * template per page. The section with the form closes the page on a dark photo; questions become
+ * an accordion of cards; numbered steps become photo flash cards that pile up on scroll; a "Why
+ * choose" list is a checklist that ticks itself; other lists are read one row at a time beside a
+ * pinned card, or (every second list) as numbered cards; a section with a picture is a
+ * split; anything else is a large statement.
  */
 export type Layout = "cta" | "faq" | "process" | "contact" | "split" | "why" | "points" | "story";
 
@@ -66,6 +68,8 @@ const split = (s: Section) => {
 
 /* ---- Layouts ---- */
 
+const Dash = () => <span className="mb-5 block h-1 w-12 rounded-full bg-accent" aria-hidden="true" />;
+
 /** Running text as one large statement. */
 function Story({ s, ctx }: { s: Section; ctx: Ctx }) {
   const h = heading(s);
@@ -74,142 +78,114 @@ function Story({ s, ctx }: { s: Section; ctx: Ctx }) {
     return (
       <section className="section bg-paper">
         <div className="wrap">
-          <span className="block h-px w-16 bg-ink" aria-hidden="true" />
-          <div className="mt-8 grid max-w-[1080px] gap-6">
+          <Dash />
+          <div className="grid max-w-[1040px] gap-6">
             {texts.map((t, i) => <div key={t._key} className="statement" data-reveal="" style={delay(i * 80)}><RichText value={t.body} plain /></div>)}
           </div>
         </div>
       </section>
     );
   return (
-    <section className="section bg-tint">
-      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-        <Heading atom={h} />
-        <Texts atoms={s.atoms} settings={ctx.settings} className="lede max-w-[44rem] lg:pt-3" />
+    <section className="section bg-paper">
+      <div className="wrap grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-6"><Heading atom={h} /></div>
+        <Texts atoms={s.atoms} settings={ctx.settings} className="lede lg:col-span-6 lg:pt-2" />
       </div>
     </section>
   );
 }
 
+/** A picture in a tall dark frame beside the heading and its words. */
 function Split({ s, ctx }: { s: Section; ctx: Ctx }) {
   const h = heading(s);
   const img = s.atoms.find(is("img")) as ImageAtom;
-  const [lead, ...more] = s.atoms.filter((a) => a._type === "rt" || a._type === "btn");
   return (
     <section className="section bg-paper">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-24">
-        <div>
-          {h && <Heading atom={h} />}
-          {lead?._type === "rt" && <div className="statement mt-8 !text-[clamp(1.35rem,2vw,1.8rem)]" data-reveal="" style={delay(80)}><RichText value={lead.body} plain /></div>}
-          <Texts atoms={lead?._type === "rt" ? more : [lead, ...more].filter(Boolean)} settings={ctx.settings} className="mt-6 max-w-[34rem]" />
-        </div>
-        <div className="relative mx-auto w-full max-w-[540px]">
-          <span aria-hidden="true" className="absolute -bottom-5 -left-5 right-10 top-10 rounded-[36px] bg-tint md:-bottom-8 md:-left-8" />
-          <div className="frame relative aspect-[4/5] md:!rounded-[36px]" data-unveil="">
-            <Img image={img.image} fill sizes="(min-width: 1024px) 540px, 100vw" className="object-cover" />
+      <div className="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="relative mx-auto w-full max-w-[400px] lg:col-span-5">
+          <span aria-hidden="true" className="absolute -inset-6 -z-0 rounded-[60px] blur-3xl" style={{ background: "color-mix(in srgb, var(--color-accent) 30%, transparent)" }} />
+          <div className="relative aspect-[9/14] overflow-hidden rounded-[38px] bg-white shadow-[0_50px_90px_-40px_rgb(12_16_19/0.6)] ring-[10px] ring-night" data-unveil="">
+            <Img image={img.image} fill sizes="(min-width: 1024px) 400px, 90vw" className="object-cover" />
           </div>
+        </div>
+        <div className="lg:col-span-7">
+          {h && <Heading atom={h} />}
+          <Texts atoms={s.atoms} settings={ctx.settings} className="lede mt-7 max-w-[40rem]" />
         </div>
       </div>
     </section>
   );
 }
 
-/** A list as numbered points: a light band with cards, or (every second list) a dark band with a ruled row. */
+/** A list: read row by row beside a pinned card, or (every second list) as numbered cards. */
 function Points({ s, ctx }: { s: Section; ctx: Ctx }) {
   const h = heading(s);
   const { before, list, after } = split(s);
   const items = list?.items || [];
-  if (ctx.index % 2 === 1)
+  if (ctx.index % 2 === 0)
     return (
-      <section className="section on-dark bg-night">
-        <div className="wrap">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-20">
-            {h && <Heading atom={h} />}
-            <Texts atoms={before} settings={ctx.settings} className="lede" />
-          </div>
-          <ol className="mt-14 grid border-t border-white/15 sm:grid-cols-2 lg:mt-20" style={{ gridTemplateColumns: undefined }}>
-            {items.map((it, i) => (
-              <li key={it._key} className={`group flex items-baseline gap-6 border-b border-white/15 py-7 transition-colors duration-300 hover:bg-white/[0.04] sm:px-6 lg:py-9 ${items.length % 2 && i === items.length - 1 ? "sm:col-span-2" : ""}`} data-reveal="" style={delay(i * 60)}>
-                <span className="font-serif text-[1.1rem] italic text-sand">{two(i + 1)}</span>
-                <div className="font-serif text-[1.45rem] leading-snug text-white md:text-[1.9rem]"><RichText value={it.body} plain /></div>
-              </li>
-            ))}
-          </ol>
-          <Texts atoms={after} settings={ctx.settings} className="mt-10 max-w-[44rem]" />
-        </div>
+      <section className="bg-paper">
+        <StepList
+          rows={items.map((it) => ({ key: it._key, body: <RichText value={it.body} plain /> }))}
+          head={<>{h && <Heading atom={h} />}<Texts atoms={[...before, ...after]} settings={ctx.settings} className="lede mx-auto mt-6 max-w-[40rem]" /></>}
+        />
       </section>
     );
   return (
     <section className="section bg-tint">
-      <div className="wrap grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-[132px]">
-          {h && <Heading atom={h} />}
-          <Texts atoms={before} settings={ctx.settings} className="lede mt-7" />
-          <Texts atoms={after} settings={ctx.settings} className="mt-5 hidden lg:grid" />
+      <div className="wrap">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">{h && <Heading atom={h} />}</div>
+          <Texts atoms={before} settings={ctx.settings} className="lede lg:col-span-6 lg:pt-2" />
         </div>
-        <div>
-          <ol className="grid gap-3 sm:grid-cols-2 md:gap-[18px]">
-            {items.map((it, i) => (
-              <li key={it._key} className={`group flex min-h-[190px] flex-col justify-between rounded-[24px] bg-white p-7 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-40px_rgb(31_33_35/0.5)] md:min-h-[230px] md:p-9 ${items.length % 2 && i === items.length - 1 ? "sm:col-span-2 !min-h-0 gap-8" : ""}`} data-reveal="" style={delay((i % 2) * 90)}>
-                <span className="grid h-11 w-11 place-items-center rounded-full border border-rule text-[13px] font-semibold tracking-[0.08em] text-ink transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">{two(i + 1)}</span>
-                <div className="font-serif text-[1.4rem] leading-[1.2] text-ink md:text-[1.65rem]"><RichText value={it.body} plain /></div>
-              </li>
-            ))}
-          </ol>
-          <Texts atoms={after} settings={ctx.settings} className="mt-8 lg:hidden" />
-        </div>
+        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          {items.map((it, i) => (
+            <li key={it._key} className="group relative overflow-hidden rounded-[22px] bg-white p-7 shadow-[0_18px_40px_-30px_rgb(12_16_19/0.4)] ring-1 ring-rule transition-[transform,background-color] duration-500 hover:-translate-y-1.5 md:p-9" data-reveal="" style={delay((i % 3) * 80)}>
+              <span aria-hidden="true" className="absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" style={{ background: "color-mix(in srgb, var(--color-accent) 45%, transparent)" }} />
+              <span className="font-serif text-[2.4rem] font-semibold leading-none tracking-[-0.04em] text-ink [-webkit-text-stroke:0]">{two(i + 1)}<span className="text-accent">.</span></span>
+              <div className="h3 mt-8"><RichText value={it.body} plain /></div>
+            </li>
+          ))}
+        </ol>
+        <Texts atoms={after} settings={ctx.settings} className="mt-10 max-w-[44rem]" />
       </div>
     </section>
   );
 }
 
-/** "Why choose" list: the words on the page's own photo, each reason in a frosted tile. */
+/** "Why choose" list: a checklist that ticks itself, with a ring that counts the reasons. */
 function Why({ s, ctx }: { s: Section; ctx: Ctx }) {
   const h = heading(s);
   const { before, list, after } = split(s);
-  const items = list?.items || [];
   return (
-    <section className="bg-paper p-2 md:p-3">
-      <div className="on-dark relative isolate overflow-hidden rounded-[28px] bg-night md:rounded-[36px]">
-        {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="100vw" className="-z-20 object-cover" />}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/80" />
-        <div className="wrap py-20 lg:py-32">
-          <div className="max-w-[900px]">
-            {h && <Heading atom={h} />}
-            <Texts atoms={before} settings={ctx.settings} className="lede mt-6" />
-          </div>
-          <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-[18px]">
-            {items.map((it, i) => (
-              <li key={it._key} className="flex items-start gap-4 rounded-[22px] border border-white/15 bg-white/[0.08] p-6 backdrop-blur-md transition-colors duration-300 hover:bg-white/[0.16] md:p-7" data-reveal="" style={delay((i % 3) * 80)}>
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-ink"><Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.4} /></span>
-                <div className="text-[17px] font-medium leading-snug text-white"><RichText value={it.body} plain /></div>
-              </li>
-            ))}
-          </ul>
-          <Texts atoms={after} settings={ctx.settings} className="lede mt-10 max-w-[46rem]" />
-        </div>
-      </div>
+    <section className="on-dark relative isolate overflow-hidden bg-night">
+      <span aria-hidden="true" className="absolute -left-40 top-0 -z-10 h-[520px] w-[520px] rounded-full opacity-25 blur-[120px]" style={{ background: "var(--color-accent)" }} />
+      <Checklist
+        rows={(list?.items || []).map((it) => ({ key: it._key, body: <RichText value={it.body} plain /> }))}
+        head={<>{h && <Heading atom={h} />}<Texts atoms={before} settings={ctx.settings} className="lede mt-6" /></>}
+        foot={<Texts atoms={after} settings={ctx.settings} className="lede mt-8 px-5 sm:px-6" />}
+      />
     </section>
   );
 }
 
-/** Process steps as flash cards that pile up on scroll: words on one half, the page's photo on the other. */
+/** Process steps as photo flash cards that pile up on scroll. */
 function Process({ s, ctx }: { s: Section; ctx: Ctx }) {
   const h = heading(s);
   const boxes = s.atoms.filter(is("box")) as BoxAtom[];
   const rest = s.atoms.filter((a) => a._type !== "box");
   const focus = ["20% 30%", "70% 40%", "40% 75%", "85% 80%", "50% 50%"];
   return (
-    <section className="section bg-paper">
+    <section className="section on-dark bg-night">
       <div className="wrap">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-20">
-          {h && <Heading atom={h} />}
-          <Texts atoms={rest} settings={ctx.settings} className="lede" />
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">{h && <Heading atom={h} />}</div>
+          <Texts atoms={rest} settings={ctx.settings} className="lede lg:col-span-6 lg:pt-2" />
         </div>
-        <ol className="stack mt-12 lg:mt-16" style={{ "--n": boxes.length } as React.CSSProperties}>
+        <ol className="stack mt-12" style={{ "--n": boxes.length } as React.CSSProperties}>
           {boxes.map((b, i) => (
             <li key={b._key} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
-              <FlashCard number={two(i + 1)} total={two(boxes.length)} title={b.title || ""} body={b.body ? <RichText value={b.body} /> : b.text ? <p>{b.text}</p> : null} photo={b.image || ctx.photo} focus={focus[i % focus.length]} dark={i % 2 === 1} />
+              <FlashCard number={two(i + 1)} total={two(boxes.length)} title={b.title || ""} body={b.body ? <RichText value={b.body} /> : b.text ? <p>{b.text}</p> : null} photo={b.image || ctx.photo} focus={focus[i % focus.length]} />
             </li>
           ))}
         </ol>
@@ -218,23 +194,27 @@ function Process({ s, ctx }: { s: Section; ctx: Ctx }) {
   );
 }
 
-/** One flash card: number, title and words on one half, a photo on the other. */
-export function FlashCard({ number, total, title, body, photo, focus, href, dark = false }: { number: string; total: string; title: string; body?: React.ReactNode; photo?: ImgT | null; focus?: string; href?: string; dark?: boolean }) {
+/** One flash card: a photo with the title on it, its words in a frosted panel and the card's number. */
+export function FlashCard({ number, total, title, body, photo, focus, href }: { number: string; total: string; title: string; body?: React.ReactNode; photo?: ImgT | null; focus?: string; href?: string; dark?: boolean }) {
   return (
-    <article className={`stack-card group relative grid overflow-hidden rounded-[28px] shadow-[0_-18px_50px_-34px_rgb(31_33_35/0.5),0_30px_60px_-40px_rgb(31_33_35/0.55)] md:rounded-[36px] ${photo ? "grid-rows-[38%_1fr] lg:grid-cols-2 lg:grid-rows-1" : ""} ${dark ? "on-dark bg-night" : "bg-tint ring-1 ring-rule"}`}>
-      <div className="flex min-h-0 flex-col justify-between gap-3 p-6 sm:p-9 lg:p-14">
-        <p className={`flex items-baseline gap-2 font-serif ${dark ? "text-sand" : "text-ink"}`}><span className="text-[1.7rem] leading-none sm:text-[2.6rem] lg:text-[4rem]">{number}</span><span className={`text-[1rem] ${dark ? "text-white/50" : "text-soft"}`}>/ {total}</span></p>
-        <div>
-          <h3 className="h3 !text-[clamp(1.6rem,2.8vw,2.6rem)]">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : title}</h3>
-          {body && <div className="mt-2 line-clamp-3 max-w-[30rem] text-[15.5px] leading-[1.55] sm:line-clamp-4 lg:mt-4 lg:text-[17px] lg:leading-[1.65]">{body}</div>}
-          {href && <span aria-hidden="true" className={`mt-4 grid h-11 w-11 lg:mt-6 lg:h-12 lg:w-12 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-1.5 ${dark ? "bg-white text-ink" : "bg-accent text-white"}`}><Icon name="arrow" className="h-4 w-4" /></span>}
+    <article className="stack-card group relative isolate flex flex-col justify-between overflow-hidden rounded-[26px] bg-coal text-white shadow-[0_-20px_50px_-30px_rgb(0_0_0/0.7),0_30px_60px_-34px_rgb(0_0_0/0.75)] ring-1 ring-white/10">
+      {photo && <Img image={photo} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" style={focus ? { objectPosition: focus } : undefined} />}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-night/95 via-night/55 to-night/20 lg:bg-gradient-to-r lg:from-night/92 lg:via-night/55 lg:to-night/10" />
+      <div className="grid gap-4 p-5 sm:gap-5 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:p-12">
+        <div className="lg:col-span-6">
+          <span className="block h-1 w-10 rounded-full bg-accent" aria-hidden="true" />
+          <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.15rem+1.6vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : title}</h3>
         </div>
+        {(body || href) && (
+          <div className="lg:col-span-5 lg:col-start-8">
+            <div className="rounded-[18px] bg-night/60 p-4 ring-1 ring-white/15 backdrop-blur-md sm:p-6">
+              {body && <div className="line-clamp-4 text-[14.5px] leading-[1.65] text-white/90 [&_strong]:text-white">{body}</div>}
+              {href && <span aria-hidden="true" className={`grid h-10 w-10 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:translate-x-1.5 ${body ? "mt-4" : ""}`}><Icon name="arrow" className="h-4 w-4" /></span>}
+            </div>
+          </div>
+        )}
       </div>
-      {photo && (
-        <div className="relative order-first min-h-0 overflow-hidden lg:order-none lg:m-3 lg:rounded-[26px]">
-          <Img image={photo} fill loading="eager" fetchPriority="low" sizes="(min-width: 1024px) 620px, 100vw" className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]" style={focus ? { objectPosition: focus } : undefined} />
-        </div>
-      )}
+      <p className="p-5 font-serif text-[13px] font-semibold tracking-[0.14em] text-white/80 sm:p-8 lg:p-12" aria-hidden="true"><span className="text-accent">{number}</span> / {total}</p>
     </article>
   );
 }
@@ -244,19 +224,16 @@ function Faq({ s }: { s: Section }) {
   const faq = s.atoms.find(is("faq")) as FaqAtom;
   return (
     <section className="section bg-paper">
-      <div className="wrap max-w-[980px]">
-        {h && <Heading atom={h} className="h2 mb-10" />}
-        <div className="border-t border-rule">
+      <div className="wrap max-w-[860px]">
+        {h && <div className="mb-10 text-center"><Heading atom={h} /></div>}
+        <div className="grid gap-3">
           {faq.items.map((it, i) => (
-            <details key={it._key} className="group border-b border-rule" open={i === 0} data-reveal="" style={delay(Math.min(i, 6) * 40)}>
-              <summary className="flex items-start gap-5 py-7 md:gap-8 md:py-9">
-                <span className="mt-1.5 w-7 shrink-0 font-serif text-[1.05rem] italic text-soft">{two(i + 1)}</span>
-                <h2 className="h3 flex-1 !text-[1.35rem] transition-colors group-hover:text-accent sm:!text-[1.8rem]">{it.question}</h2>
-                <span aria-hidden="true" className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-rule text-ink transition-colors duration-300 group-open:border-accent group-open:bg-accent group-open:text-white">
-                  <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 6h10" /><path d="M6 1v10" className="origin-center transition-transform duration-300 group-open:scale-y-0" /></svg>
-                </span>
+            <details key={it._key} className="group rounded-[18px] bg-white px-6 shadow-[0_18px_40px_-30px_rgb(12_16_19/0.4)] ring-1 ring-rule md:px-8" open={i === 0} data-reveal="" style={delay(Math.min(i, 6) * 40)}>
+              <summary className="flex items-center justify-between gap-6 py-5 md:py-6">
+                <h2 className="font-serif text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-ink md:text-[1.2rem]">{it.question}</h2>
+                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-ink transition-all duration-300 group-open:rotate-45 group-open:bg-accent"><svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M1 6h10M6 1v10" /></svg></span>
               </summary>
-              <div className="lede max-w-[46rem] pb-9 pl-12 pr-4 md:pl-[60px]"><RichText value={it.answer} /></div>
+              <div className="pb-7 pr-6 text-[15.5px] leading-[1.8] md:pr-12"><RichText value={it.answer} /></div>
             </details>
           ))}
         </div>
@@ -270,22 +247,22 @@ function Contact({ s }: { s: Section }) {
   const img = s.atoms.find(is("img"));
   return (
     <section className="section bg-paper">
-      <div className="wrap grid items-stretch gap-4 lg:grid-cols-2 lg:gap-[18px]">
-        <ul className="grid gap-4 lg:gap-[18px]">
+      <div className="wrap grid items-stretch gap-4 lg:grid-cols-2 lg:gap-5">
+        <ul className="grid gap-4 lg:gap-5">
           {boxes.map((b, i) => (
             <li key={b._key} data-reveal="" style={delay(i * 70)}>
-              <a href={b.href} className={`group flex h-full min-h-[200px] flex-col justify-between rounded-[28px] p-8 transition-transform duration-500 ease-out hover:-translate-y-1.5 md:rounded-[36px] md:p-11 ${i % 2 ? "bg-tint" : "on-dark bg-night"}`}>
+              <a href={b.href} className={`group flex h-full min-h-[200px] flex-col justify-between rounded-[26px] p-8 transition-transform duration-500 ease-out hover:-translate-y-1.5 md:p-11 ${i % 2 ? "bg-white ring-1 ring-rule" : "on-dark bg-night"}`}>
                 <span className="flex items-center justify-between">
                   <span className="eyebrow">{b.title}</span>
-                  <span className={`grid h-12 w-12 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-[-12deg] ${i % 2 ? "bg-accent text-white" : "bg-white text-ink"}`}><Icon name={/^mailto:/.test(b.href || "") ? "mail" : "phone"} className="h-5 w-5" /></span>
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name={/^mailto:/.test(b.href || "") ? "mail" : "phone"} className="h-5 w-5" /></span>
                 </span>
-                <span className={`mt-8 block break-all font-serif text-[1.7rem] leading-tight sm:text-[2.6rem] ${i % 2 ? "text-ink" : "text-white"}`}>{b.text}</span>
+                <span className={`mt-8 block break-all font-serif text-[1.5rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.2rem] ${i % 2 ? "text-ink" : "text-white"}`}>{b.text}</span>
               </a>
             </li>
           ))}
         </ul>
         {img && (
-          <div className="relative min-h-[320px] overflow-hidden rounded-[28px] border border-rule bg-white md:rounded-[36px]" data-unveil="">
+          <div className="relative min-h-[320px] overflow-hidden rounded-[26px] bg-white ring-1 ring-rule" data-unveil="">
             <Img image={img.image} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-contain p-8" />
           </div>
         )}
@@ -294,22 +271,26 @@ function Contact({ s }: { s: Section }) {
   );
 }
 
+/** The closing band: the heading, the phone number and the form on the page's own photo, darkened. */
 function Cta({ s, ctx, form }: { s: Section; ctx: Ctx; form?: FormDef }) {
   const h = heading(s);
   const { settings } = ctx;
   return (
-    <section id="form" className="section bg-tint">
-      <div className="wrap grid items-start gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
-        <div className="lg:sticky lg:top-[132px]">
+    <section id="form" className="on-dark relative isolate overflow-hidden bg-night">
+      {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="100vw" className="-z-20 object-cover" />}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/90" />
+      <div className="wrap section grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+        <div>
+          <Dash />
           {h && <Heading atom={h} />}
-          <Texts atoms={s.atoms} settings={settings} className="lede mt-7 max-w-[32rem]" />
-          <a href={telHref(settings.phoneE164)} className="group mt-10 inline-flex items-center gap-4" data-reveal="">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-white transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name="phone" className="h-5 w-5" /></span>
-            <span className="font-serif text-[2rem] leading-none text-ink md:text-[2.5rem]">{settings.phone}</span>
+          <Texts atoms={s.atoms} settings={settings} className="lede mt-6 max-w-[32rem]" />
+          <a href={telHref(settings.phoneE164)} className="group mt-9 inline-flex items-center gap-4" data-reveal="">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name="phone" className="h-5 w-5" /></span>
+            <span className="font-serif text-[1.9rem] font-semibold tracking-[-0.03em] text-white md:text-[2.4rem]">{settings.phone}</span>
           </a>
         </div>
         {form && (
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_40px_90px_-60px_rgb(31_33_35/0.55)] sm:p-10 md:rounded-[36px] lg:p-12" data-reveal="">
+          <div className="rounded-[26px] bg-white p-6 text-body shadow-[0_50px_100px_-50px_rgb(0_0_0/0.9)] sm:p-10" data-reveal="">
             <LeadForm form={form} phone={settings.phone} />
           </div>
         )}
@@ -319,7 +300,7 @@ function Cta({ s, ctx, form }: { s: Section; ctx: Ctx; form?: FormDef }) {
 }
 
 /** One section of the page, laid out by what it holds. */
-export { Heading, Texts, is, heading, split, two, delay };
+export { Heading, Texts, Dash, is, heading, split, two, delay };
 
 export function SectionView({ s, ctx }: { s: Section; ctx: Ctx }) {
   switch (layoutOf(s)) {

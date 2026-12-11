@@ -112,7 +112,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
                 {(f.options || []).map((o, i) => (
                   <label key={o} htmlFor={`${fid}-${i}`} className="cursor-pointer">
                     <input id={`${fid}-${i}`} name={f.id} type="checkbox" value={o} className="peer sr-only" />
-                    <span className="inline-flex h-11 items-center rounded-full border border-rule bg-white px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink peer-checked:border-accent peer-checked:bg-accent peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2">{o}</span>
+                    <span className="inline-flex h-11 items-center rounded-full border border-rule bg-white px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink peer-checked:border-accent peer-checked:bg-accent peer-checked:text-night peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2">{o}</span>
                   </label>
                 ))}
               </div>
