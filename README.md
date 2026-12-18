@@ -24,9 +24,18 @@ Checks before every push: `npm run build`, `npm test`, `npm run lint`.
 - `next.config.ts`: only `www.homehavenct.com` may be indexed; every other host gets `X-Robots-Tag: noindex`. `redirects.ts` moves each old Squarespace address to its new page.
 - `/studio`: Sanity Studio. `npm run seed` copies the built-in content into Sanity (needs `SANITY_API_TOKEN` in the environment; never in code, chat or commits).
 
+## Before connecting Sanity
+
+The site reads Sanity only when `NEXT_PUBLIC_HOMEHAVEN_SANITY_PROJECT_ID` is set. Once it is, what Sanity holds wins over the built-in copy:
+
+- A Sanity page at the same address replaces the built-in page, and site settings saved in Sanity (menus, footer, email, form) replace the built-in ones field by field.
+- A Sanity page at an address that is not built in is listed in the sitemap, and served unless `redirects.ts` moves that address.
+- `npm run seed` only adds documents that do not exist yet. If the dataset already holds the older seeded content (the live site's words, documents `page-home`, `page-about`, `page-siding`, `page-decks`, `page-new-page`, `page-new-page-1`, `page-baths-and-showers`, `page-faq-1`, `page-contact-5` and `siteSettings`), the home page, the About page, the menus and the settings keep their old words. Run `npm run seed -- --force` to overwrite the documents the new copy shares (check `npm run seed:dry` first). The old pages it does not share stay at their old addresses: those are redirected, but they would still be listed in the sitemap, so remove them in the Studio.
+
 ## Rules
 
-- Addresses are lowercase with no trailing slash. Every address the live site serves is a page or redirects to one in one hop (`tests/content.test.ts`). One H1 per page.
+- Addresses are lowercase with no trailing slash. Every address the live site serves is a page or redirects to one in one hop, on www and on the bare domain (`tests/content.test.ts`). One H1 per page.
 - Held from launch, so not built and never linked: the fire and water damage restoration page, the our work page and the town pages.
+- Search engines' structured data never carries a placeholder: no FAQ entry whose question or answer holds one, and no unconfirmed email.
 - Town and ZIP only (Hamden, CT 06518). No rating or review structured data.
 - Pictures in `content/legacy/photo-library.json` are placeholders until the client sends real job photos.

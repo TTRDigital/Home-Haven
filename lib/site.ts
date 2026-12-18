@@ -9,6 +9,9 @@ export function telHref(e164: string) {
   return `tel:${e164.replace(/[^+\d]/g, "")}`;
 }
 
+/** A [placeholder] that Home Haven still has to fill or confirm, as opposed to a [link](/address). */
+export const hasPlaceholder = (text?: string) => /\[[^\][]+\](?!\()/.test(text || "");
+
 /** Plain text from Portable Text, for descriptions. */
 export function plainText(blocks?: { _type: string; children?: { text?: string }[] }[]): string {
   return (blocks || [])

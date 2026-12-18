@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
-import { redirects } from "../redirects.ts";
+import { redirects, siteRedirects, type Redirect } from "../redirects.ts";
 import type { Page } from "../lib/types.ts";
 
 const paths = new Set(fallbackPages.map((p) => p.path));
@@ -124,6 +124,29 @@ test("redirects: one hop, never away from a live page, always to a live page", (
     assert.ok(!redirects.some((x) => x.source === r.destination), `chain at ${r.source}`);
   }
   for (const old of ["/home", "/services", "/store", "/cart", "/new-page", "/siding", "/new-page-1", "/decks", "/baths-and-showers", "/faq-1", "/contact-5"]) assert.ok(redirects.some((r) => r.source === old), old);
+});
+
+/** Where a request ends up after one redirect, matching the rules in order as Next.js does (`:x*` matches the rest of the path). */
+function follow(rules: Redirect[], host: string, path: string): string | undefined {
+  for (const r of rules) {
+    if (r.has && !r.has.some((h) => h.value === host)) continue;
+    const re = new RegExp(`^${r.source.replace(/\/:(\w+)\*/g, "(?<$1>(?:/.*)?)")}$`);
+    const m = path.match(re);
+    if (m) return r.destination.replace(/\/:(\w+)\*/g, (_, k: string) => m.groups?.[k] || "") || "/";
+  }
+}
+
+test("on the bare domain, every live address reaches its page on www in one hop", () => {
+  const rules = siteRedirects("www.homehavenct.com", "homehavenct.com");
+  for (const old of [...LIVE, "/store/p/some-product"]) {
+    const to = follow(rules, "homehavenct.com", old);
+    assert.ok(to?.startsWith("https://www.homehavenct.com/"), `${old} -> ${to}`);
+    const path = to!.replace("https://www.homehavenct.com", "").replace(/(.)\/$/, "$1");
+    assert.ok(paths.has(path), `${old} -> ${to} is not a live page`);
+    assert.equal(follow(rules, "www.homehavenct.com", path), undefined, `${old} -> ${path} redirects again`);
+  }
+  assert.equal(follow(rules, "homehavenct.com", "/anything/else"), "https://www.homehavenct.com/anything/else");
+  for (const old of LIVE) if (!paths.has(old)) assert.equal(follow(rules, "www.homehavenct.com", old), follow(redirects, "www.homehavenct.com", old));
 });
 
 test("every form on a page is a known form", () => {

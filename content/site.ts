@@ -27,8 +27,10 @@ export const fallbackSettings: SiteSettings = {
   businessName: "Home Haven Roofing and Restoration",
   phone: "(203) 507-3686",
   phoneE164: "+12035073686",
-  // On today's contact page; Home Haven to confirm it stays the public address (item 30 of the copy's list)
-  email: "nick@homehavenct.com",
+  // On today's contact page, but bracketed until Home Haven confirms it stays the public address (items 19 and 30
+  // of the copy's list): the footer shows it as a placeholder, and search engines' business data leaves it out.
+  // Once confirmed, write the bare address here.
+  email: "[nick@homehavenct.com, or a general address: to confirm, item 30]",
   locality: "Hamden",
   region: "CT",
   postalCode: "06518",

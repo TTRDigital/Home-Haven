@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteSettings } from "@/lib/types";
-import { telHref } from "@/lib/site";
+import { hasPlaceholder, telHref } from "@/lib/site";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 import { Inline } from "@/components/ui/Inline";
@@ -43,7 +43,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
           <p className={head}>{contact?.label || "Contact"}</p>
           <ul className="mt-5 grid gap-2.5">
             <li><a href={telHref(s.phoneE164)} className={`${item} font-semibold`}>{s.phone}</a></li>
-            {s.email && <li><a href={`mailto:${s.email}`} className={`${item} break-all`}>{s.email}</a></li>}
+            {s.email && <li className="[overflow-wrap:anywhere]">{hasPlaceholder(s.email) ? <Inline text={s.email} /> : <a href={`mailto:${s.email}`} className={item}>{s.email}</a>}</li>}
             <li>{s.locality}, {s.region} {s.postalCode}</li>
           </ul>
         </div>

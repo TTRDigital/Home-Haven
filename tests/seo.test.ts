@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { businessJsonLd, faqJsonLd, organizationJsonLd, serviceJsonLd, visibleFaqs, webPageJsonLd } from "../lib/seo.ts";
+import { firstText, businessJsonLd, faqJsonLd, organizationJsonLd, serviceJsonLd, visibleFaqs, webPageJsonLd } from "../lib/seo.ts";
 import { fallbackPages, fallbackSettings, servicePaths } from "../content/site.ts";
+import { hasPlaceholder } from "../lib/site.ts";
 
 test("business schema: town and ZIP only, no ratings or reviews", () => {
   const ld = businessJsonLd(fallbackSettings) as Record<string, unknown>;
@@ -39,10 +40,24 @@ test("each trade page's Service schema is named by its H1 and offered by the bus
 test("FAQ schema only from questions that are on the page, never a placeholder question", () => {
   const faq = fallbackPages.find((p) => p.path === "/faq")!;
   const faqs = visibleFaqs(faq);
-  assert.ok(faqs.length > 15);
+  assert.ok(faqs.length >= 10, "the answered questions still reach the schema");
   const text = JSON.stringify(faq.sections);
   for (const f of faqs) assert.ok(text.includes(JSON.stringify(f.q).slice(1, -1)), f.q);
   const all = fallbackPages.flatMap((p) => visibleFaqs(p));
-  assert.ok(all.every((f) => !f.q.startsWith("[")));
+  assert.ok(all.every((f) => !/\[/.test(f.q) && !/\[/.test(f.a)), "a question or answer with a placeholder reached the schema");
   assert.ok(text.includes("[Do you offer financing?]"), "the placeholder question is still on the page");
+});
+
+test("no placeholder reaches the structured data search engines read", () => {
+  const strings = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === "object" ? Object.values(x).flatMap(strings) : []);
+  const all = [
+    businessJsonLd(fallbackSettings), organizationJsonLd(fallbackSettings),
+    // as components/page/render.tsx builds them
+    ...fallbackPages.flatMap((p) => [webPageJsonLd(p, p.seo.description || firstText(p).slice(0, 160)), faqJsonLd(visibleFaqs(p))]),
+    ...servicePaths.map((path) => serviceJsonLd(fallbackPages.find((x) => x.path === path)!, fallbackSettings)),
+  ];
+  for (const s of strings(all)) assert.ok(!hasPlaceholder(s), s);
+  assert.ok(hasPlaceholder(fallbackSettings.email), "the email is still to confirm, so it stays out");
+  assert.equal((businessJsonLd(fallbackSettings) as { email?: string }).email, undefined);
+  assert.equal((businessJsonLd({ ...fallbackSettings, email: "office@example.com" }) as { email?: string }).email, "office@example.com");
 });

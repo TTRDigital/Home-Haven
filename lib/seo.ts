@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Atom, Page, SiteSettings } from "@/lib/types";
-import { absUrl, plainText, SITE_URL } from "./site.ts";
+import { absUrl, hasPlaceholder, plainText, SITE_URL } from "./site.ts";
 import { servicePaths } from "../content/site.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
@@ -66,7 +66,7 @@ export function businessJsonLd(s: SiteSettings) {
     logo: absUrl(s.logo?.src || "/images/brand/logo.png"),
     image: absUrl(s.defaultOgImage || "/images/site/roof-aerial.webp"),
     telephone: s.phoneE164,
-    ...(s.email ? { email: s.email } : {}),
+    ...(s.email && !hasPlaceholder(s.email) ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
     ...(s.areaServed.length ? { areaServed: s.areaServed.map((name) => ({ "@type": "City", name })) } : {}),
     ...(s.socials.length ? { sameAs: s.socials.map((x) => x.href) } : {}),
@@ -106,10 +106,13 @@ export function breadcrumbJsonLd(p: Page) {
   };
 }
 
-/** Questions and answers that are visible on the page (its FAQ blocks). A question still in [brackets] is a placeholder, not an answer, and stays out. */
+/** Questions and answers that are visible on the page (its FAQ blocks). One whose question or answer still holds a [placeholder] is not final yet, and stays out. */
 export function visibleFaqs(p: Page): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = [];
-  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans && !it.question.trim().startsWith("[")) out.push({ q: it.question, a: ans }); }
+  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) {
+    const ans = plainText(it.answer as never);
+    if (it.question && ans && !hasPlaceholder(it.question) && !hasPlaceholder(ans)) out.push({ q: it.question, a: ans });
+  }
   return out;
 }
 
@@ -141,7 +144,8 @@ export function webPageJsonLd(p: Page, description?: string) {
     "@id": absUrl(p.path),
     url: absUrl(p.path),
     name: p.seo.title || p.title,
-    ...(description ? { description } : {}),
+    // A description that still holds a placeholder stays out of the data search engines read.
+    ...(description && !hasPlaceholder(description) ? { description } : {}),
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": BUSINESS_ID },
     ...(img ? { primaryImageOfPage: { "@type": "ImageObject", url: url(img.src), ...(img.alt ? { caption: img.alt } : {}) } } : {}),
