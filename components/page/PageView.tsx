@@ -59,7 +59,7 @@ function Banner({ lead, image, eyebrow, cta, settings, tall }: { lead: Atom[]; i
           {eyebrow && <p className="rise text-[11.5px] font-bold uppercase tracking-[0.26em] text-white/80" style={d(120)}>{eyebrow}</p>}
           {h1 && <h1 className="h1 rise mt-4" style={d(200)}><Accent text={h1.text} /></h1>}
           {sub && <h2 className="rise mt-5 max-w-[640px] font-serif text-[1.25rem] font-medium leading-snug tracking-[-0.02em] text-white/90 md:text-[1.6rem]" style={d(300)}>{sub.text}</h2>}
-          {text && <div className="lede rise mt-6 line-clamp-4 max-w-[600px] text-white/85 md:line-clamp-none" style={d(380)}><RichText value={text.body} /></div>}
+          {text && <div className="lede rise mt-6 max-w-[600px] text-white/85" style={d(380)}><RichText value={text.body} /></div>}
           <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={d(460)}>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn">{cta}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
