@@ -60,6 +60,10 @@ export type Page = {
   seo: Seo;
   sections: Section[];
   heroImage?: Img | null;
+  /** The short line above the H1 in the banner (default: the page's menu name). */
+  eyebrow?: string;
+  /** The banner's main button (default: the menu button's words). */
+  ctaLabel?: string;
   /** Posts */
   date?: string;
   modified?: string;
@@ -76,7 +80,7 @@ export type Page = {
 
 export type FormField = { id: string; type: string; label: string; placeholder?: string; required?: boolean; options?: string[]; text?: string };
 /** redirect: a thank-you page, or empty to show `success` in place of the form (as the live site does). */
-export type FormDef = { formKey: string; name: string; redirect: string; success?: string; tag?: string; fields: FormField[]; button?: string };
+export type FormDef = { formKey: string; name: string; redirect: string; success?: string; tag?: string; fields: FormField[]; button?: string; /** A short line under the button. */ note?: string };
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
 
@@ -93,6 +97,8 @@ export type SiteSettings = {
   areaServed: string[];
   /** The line under the logo in the footer (the live site's). */
   tagline?: string;
+  /** Small print in the footer's bottom bar (registration number, legal name). [Brackets] show as placeholders. */
+  footerNote?: string;
   socials: { label: string; href: string }[];
   headerNav: NavItem[];
   headerCta: { label: string; formKey?: string };

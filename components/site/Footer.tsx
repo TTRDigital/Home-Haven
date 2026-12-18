@@ -4,6 +4,7 @@ import type { SiteSettings } from "@/lib/types";
 import { telHref } from "@/lib/site";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
+import { Inline } from "@/components/ui/Inline";
 
 /** Footer: logo and the live site's footer line, the menu, the services and how to reach the company (town and ZIP only). */
 export function Footer({ settings: s }: { settings: SiteSettings }) {
@@ -48,7 +49,7 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
         </div>
       </div>
       <div className="border-t border-white/15">
-        <p className="wrap py-6 text-[14px] text-white/60">© {new Date().getFullYear()} {s.businessName}</p>
+        <p className="wrap py-6 text-[14px] text-white/60">© {new Date().getFullYear()} {s.businessName}{s.footerNote && <> · <Inline text={s.footerNote} /></>}</p>
       </div>
     </footer>
   );

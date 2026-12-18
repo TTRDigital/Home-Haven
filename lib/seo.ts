@@ -55,7 +55,7 @@ function services(s: SiteSettings) {
   return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
 }
 
-/** The business, on every page. Town and ZIP only (no street address, no P.O. box); no ratings or reviews markup. */
+/** The business, on the home and contact pages. Town and ZIP only (no street address, no P.O. box); no ratings or reviews markup. */
 export function businessJsonLd(s: SiteSettings) {
   return {
     "@context": "https://schema.org",
@@ -106,11 +106,26 @@ export function breadcrumbJsonLd(p: Page) {
   };
 }
 
-/** Questions and answers that are visible on the page (its FAQ blocks). */
+/** Questions and answers that are visible on the page (its FAQ blocks). A question still in [brackets] is a placeholder, not an answer, and stays out. */
 export function visibleFaqs(p: Page): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = [];
-  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans) out.push({ q: it.question, a: ans }); }
+  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans && !it.question.trim().startsWith("[")) out.push({ q: it.question, a: ans }); }
   return out;
+}
+
+/** A trade page's service, offered by the business, in its home town. */
+export function serviceJsonLd(p: Page, s: SiteSettings) {
+  const h1 = atomsOf(p).find((a) => a._type === "hdg" && a.level === 1);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${absUrl(p.path)}#service`,
+    name: h1 && h1._type === "hdg" ? h1.text : p.title,
+    serviceType: p.title,
+    url: absUrl(p.path),
+    provider: { "@id": BUSINESS_ID },
+    areaServed: s.areaServed.length ? s.areaServed.map((name) => ({ "@type": "City", name })) : { "@type": "City", name: `${s.locality}, ${s.region}` },
+  };
 }
 
 export function faqJsonLd(faqs: { q: string; a: string }[]) {

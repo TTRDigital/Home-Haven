@@ -20,6 +20,8 @@ export const page = defineType({
     defineField({ name: "title", title: "Page name", type: "string", group: "content", validation: (r) => r.required() }),
     { ...pathField, group: "content" },
     { ...heroField, group: "content" },
+    defineField({ name: "eyebrow", title: "Line above the main heading (optional)", type: "string", group: "content", description: "Leave empty to show the page's menu name." }),
+    defineField({ name: "ctaLabel", title: "Banner button (optional)", type: "string", group: "content", description: "Leave empty to use the menu button's words." }),
     { ...sectionsField, group: "content" },
     defineField({ name: "seo", title: "SEO", type: "seo", group: "seo" }),
   ],
