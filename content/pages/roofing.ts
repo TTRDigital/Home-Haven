@@ -67,7 +67,7 @@ It depends on the size and pitch of your roof, the material you choose, and what
 
 - Family-owned and operated, run by two brothers
 - [Over 10 years of experience in the home improvement industry: confirm wording, item 17]
-- Licensed and insured, CT HIC Reg. [registration number]
+- Licensed and insured, CT Reg. HIC.0704461
 - Free roof inspections and estimates
 - A detailed estimate of materials, cost and timeline before work starts
 - [Their own reason, in their words, Q12]
@@ -83,7 +83,7 @@ A: Asphalt shingles, architectural shingles and impact-resistant roofing options
 Q: Do you help with insurance claims?
 A: Yes. For storm, fire or water damage, we help guide you through the claim and work directly with your insurance company when needed.
 Q: Are you licensed and insured?
-A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Connecticut Home Improvement Contractor registration [registration number].
+A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Connecticut Home Improvement Contractor registration HIC.0704461.
 
 ## Get your free roof estimate
 
@@ -174,7 +174,7 @@ It depends on what's damaged, how large the area is, how steep and high the roof
 
 - Family-owned and operated, run by two brothers, based in Hamden
 - [Over 10 years of experience in the home improvement industry: confirm wording, item 17]
-- Licensed and insured, CT HIC Reg. [registration number]
+- Licensed and insured, CT Reg. HIC.0704461
 - Free estimates on every roofing job
 - Repairs and full replacements, plus siding, windows, decks, bath remodeling and restoration: [see all our services](/)
 - [Their own reason homeowners pick them, in their words, Q12]
@@ -191,7 +191,7 @@ A: Yes. We repair roofs damaged by wind, rain and storms, and help guide you thr
 Q: [Do you offer emergency roof repair?]
 A: [Answer only once Home Haven confirms whether they take urgent or after-hours calls and put on temporary covers, Q16. Until then, leave this question out.]
 Q: Is Home Haven licensed?
-A: Yes. We're fully licensed and insured, and our Connecticut Home Improvement Contractor registration number is [registration number].
+A: Yes. We're fully licensed and insured, and our Connecticut Home Improvement Contractor registration number is HIC.0704461.
 
 ## Get your free roof repair estimate
 
@@ -278,14 +278,14 @@ After a big storm, people sometimes knock on doors offering roof work, and Conne
 - Get a written, signed contract that shows the contractor's registration number, the work, the price, the payment schedule and your right to cancel.
 - Be careful with anyone who wants a large payment up front or pushes you to decide on the spot.
 
-Home Haven is a Hamden company: [legal business name, item 16], Connecticut Home Improvement Contractor registration [registration number]. [Before staging this page, items 8 and 16 must be answered, so the name and number readers look up match the state's record.]
+Home Haven is a Hamden company: Home Haven Roofing and Home Improvements LLC, Connecticut Home Improvement Contractor registration HIC.0704461. [The state's registration record spells the name as one word, HOMEHAVEN ROOFING AND HOME IMPROVEMENTS LLC: confirm the spelling with Home Haven before staging, item 16.]
 
 ## Why choose Home Haven after a storm?
 
 - A family-owned company based in Hamden, run by two brothers
 - [Over 10 years of experience in the home improvement industry: confirm wording, item 17]
 - Free roof inspections and estimates after a storm
-- Licensed and insured, CT HIC Reg. [registration number]
+- Licensed and insured, CT Reg. HIC.0704461
 - Help with your insurance claim, working directly with your insurance company when needed
 - Repairs and full replacements, plus siding, windows and restoration: [see everything we do](/)
 - [Their own reason homeowners pick them, in their words, Q12]

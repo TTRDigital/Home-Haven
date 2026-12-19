@@ -63,7 +63,7 @@ Wind and storms can crack, loosen or tear siding panels. If a storm caused the d
 - Old siding removed and new siding installed with proper weatherproofing
 - [What they promise on materials and workmanship, only in their words, Q12, Q14]
 - Free estimates for siding projects
-- Licensed and insured, CT HIC Reg. [registration number]
+- Licensed and insured, CT Reg. HIC.0704461
 
 [If they plan roof and siding work together on one job, say so here, client to confirm.]
 
@@ -78,7 +78,7 @@ A: Cracked, warped or loose panels, fading or peeling, mold or moisture damage, 
 Q: Do you also replace windows?
 A: Yes. We install and replace double-hung, casement, sliding, picture, and bay and bow windows. → [Window replacement](/window-replacement-hamden-ct)
 Q: Are you licensed and insured?
-A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Connecticut Home Improvement Contractor registration [registration number].
+A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Connecticut Home Improvement Contractor registration HIC.0704461.
 
 ## Get your free siding estimate
 
@@ -165,7 +165,7 @@ Wind-blown branches and debris can crack glass or damage a frame, often along wi
 - Old windows carefully removed and new ones installed, then checked and cleaned up
 - Honest pricing and clear communication
 - Free estimates for window projects
-- Licensed and insured, CT HIC Reg. [registration number, item 8]
+- Licensed and insured, CT Reg. HIC.0704461
 - [Warranty on windows and installation, only as they confirm it in writing, item 29]
 
 ## Window replacement FAQ
@@ -179,7 +179,7 @@ A: Yes. Removing the old windows is part of the job, and we clean up when we're 
 Q: Do you also replace siding?
 A: Yes. We replace siding too, and you can ask about both when we come out for your estimate. → [Siding replacement](/siding-replacement-hamden-ct)
 Q: Is Home Haven licensed and insured?
-A: Yes, fully. Our Connecticut Home Improvement Contractor registration number is [registration number, item 8].
+A: Yes, fully. Our Connecticut Home Improvement Contractor registration number is HIC.0704461.
 
 ## Get your free window estimate
 
@@ -263,7 +263,7 @@ It depends on the size of the deck, how high it sits off the ground, whether it 
 - Quality craftsmanship and durable materials, built for safety and to last
 - Honest pricing and transparent communication
 - Free estimates for deck construction projects
-- Licensed and insured, CT HIC Reg. [registration number, item 8]
+- Licensed and insured, CT Reg. HIC.0704461
 - [Warranty on decks, only as they confirm it in writing, item 35]
 
 ## Deck FAQ
@@ -279,7 +279,7 @@ A: [Answer only once Home Haven confirms, item 32. Until then, leave this questi
 Q: Do you do roofing and siding too?
 A: Yes. Roofing is our specialty, and we also replace siding and windows and remodel bathrooms. → [Roof replacement](/roof-replacement-hamden-ct)
 Q: Are you licensed and insured?
-A: Yes, fully licensed and insured. Our Connecticut Home Improvement Contractor registration number is [registration number, item 8].
+A: Yes, fully licensed and insured. Our Connecticut Home Improvement Contractor registration number is HIC.0704461.
 
 ## Get your free deck estimate
 
@@ -372,7 +372,7 @@ That depends on the size of the room, whether the layout changes, the tile, glas
 - High-quality craftsmanship and attention to detail
 - Honest pricing and clear communication
 - Free estimates for remodeling projects
-- Licensed and insured, CT HIC Reg. [registration number, item 8]
+- Licensed and insured, CT Reg. HIC.0704461
 - [Warranty on bathroom work, only as they confirm it in writing, item 35]
 
 ## Bathroom remodeling FAQ
@@ -388,7 +388,7 @@ A: [Answer only once Home Haven confirms the scope, item 34. Until then, leave t
 Q: [Water damaged my bathroom. Can you help?]
 A: [Answer only once Home Haven says what its restoration work covers, item 36. Until then, leave this question out.]
 Q: Is Home Haven licensed and insured?
-A: Yes, fully. Connecticut Home Improvement Contractor registration [registration number, item 8].
+A: Yes, fully. Connecticut Home Improvement Contractor registration HIC.0704461.
 
 ## Get your free bathroom estimate
 

@@ -20,7 +20,7 @@ export const privacy = page({
   body: `
 # Privacy Policy
 
-Effective [date]. This policy explains what information Home Haven Roofing and Restoration ([legal business name, item 16]) collects through homehavenct.com and through calls and texts about your request, how we use it, and the choices you have.
+Effective [date]. This policy explains what information Home Haven Roofing and Restoration (Home Haven Roofing and Home Improvements LLC) collects through homehavenct.com and through calls and texts about your request, how we use it, and the choices you have.
 
 ## What we collect
 

@@ -64,7 +64,7 @@ A: Styles include double-hung, casement, sliding, picture, and bay and bow. → 
 Q: What services do you offer? Is it only roofing?
 A: Roofing is our specialty: roof replacement, roof repair and storm damage. We also install siding and windows, build decks, remodel bathrooms and showers, and do fire and water damage restoration. → [All our services](/)
 Q: Are you licensed and insured?
-A: Yes, fully licensed and insured, which protects both our team and our customers. Our Connecticut Home Improvement Contractor registration number is [registration number, item 8].
+A: Yes, fully licensed and insured, which protects both our team and our customers. Our Connecticut Home Improvement Contractor registration number is HIC.0704461.
 Q: [What warranty comes with your work?]
 A: [Only as Home Haven confirms it in writing, by trade, items 8, 26 and 29. Otherwise leave this question out.]
 Q: Why choose Home Haven Roofing and Restoration?
@@ -182,7 +182,7 @@ As a family-run business, we take pride in every job and treat every home as if 
 
 ## Is Home Haven licensed and insured?
 
-Yes. We're fully licensed and insured. Our Connecticut Home Improvement Contractor registration is [registration number, item 8], under [legal business name, item 16], and you can look it up on the state's license lookup before you hire us. [Before staging this page, items 8 and 16 must be answered, so the name and number readers look up match the state's record.]
+Yes. We're fully licensed and insured. Our Connecticut Home Improvement Contractor registration is HIC.0704461, under Home Haven Roofing and Home Improvements LLC, and you can look it up on the state's license lookup before you hire us. [The state's registration record spells the name as one word, HOMEHAVEN ROOFING AND HOME IMPROVEMENTS LLC: confirm the spelling with Home Haven before staging, item 16.]
 
 ## Where does Home Haven work?
 
