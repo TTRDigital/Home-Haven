@@ -58,8 +58,9 @@ export const fallbackSettings: SiteSettings = {
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms", href: "/terms" },
   ],
-  // The footer's line from the copy; brackets are for Home Haven to fill (registration number, legal name, address, hours)
-  footerNote: "CT HIC Reg. [registration number] · [legal business name, if different] · [street address, or the area served if the address stays hidden, Q18] · [hours, Q19]",
+  // The footer's line from the copy. Registration number and legal name from Connecticut's records (Dec 19, 2026);
+  // brackets are for Home Haven to fill (address, hours)
+  footerNote: "CT Reg. HIC.0704461 · Home Haven Roofing and Home Improvements LLC · [street address, or the area served if the address stays hidden, Q18] · [hours, Q19]",
   popupHeading: "Get Your Free Estimate",
   forms: [QUOTE_FORM],
   logo: { src: "/images/brand/logo.png", alt: "Home Haven Roofing and Restoration", width: 560, height: 488 },

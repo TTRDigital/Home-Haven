@@ -16,7 +16,7 @@ export const home = page({
 
 Home Haven Roofing and Restoration is a family-owned roofing contractor in Hamden, Connecticut. Founded by two brothers [with over 10 years of experience in the home improvement industry: confirm wording, item 17], we replace and repair roofs, install siding and windows, build decks, remodel bathrooms and restore homes after fire and water damage. Every project starts with a free estimate.
 
-Family-owned and operated · Licensed and insured · CT Home Improvement Contractor Reg. [registration number] · Free estimates · [manufacturer certification badge, only if they hold one, Q11]
+Family-owned and operated · Licensed and insured · CT Home Improvement Contractor Reg. HIC.0704461 · Free estimates · [manufacturer certification badge, only if they hold one, Q11]
 
 ## What does Home Haven do?
 
@@ -37,7 +37,7 @@ Home Haven is run by two brothers [names, only if they want them shown]. [How th
 
 - Family-owned and operated
 - [Over 10 years of experience in the home improvement industry: confirm wording, item 17]
-- Licensed and insured, CT HIC Reg. [registration number]
+- Licensed and insured, CT Reg. HIC.0704461
 - Free estimates and professional inspections
 - A detailed estimate of materials, cost and timeline before work starts
 - [Their own reason homeowners pick them over other roofers, in their words, Q12]
@@ -69,7 +69,7 @@ We're based in Hamden and work with homeowners in [towns and areas they serve, Q
 Q: Do you offer free estimates?
 A: Yes. We give free estimates for all roofing and home improvement projects. We look at your home and give you a detailed estimate before any work starts.
 Q: Are you licensed and insured?
-A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Our Connecticut Home Improvement Contractor registration number is [registration number].
+A: Yes. Home Haven Roofing and Restoration is fully licensed and insured. Our Connecticut Home Improvement Contractor registration number is HIC.0704461.
 Q: How long does a roof replacement take?
 A: Most residential roof replacements are completed in one day. The size of the roof, the weather and the materials you choose can change that, and we'll tell you the expected timeline in your estimate.
 Q: Do you only work on roofs?
