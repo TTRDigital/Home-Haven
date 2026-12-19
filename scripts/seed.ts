@@ -1,5 +1,5 @@
 /**
- * Seeds Sanity with the built-in copy of the live site (content/site.ts: every page, menus, forms and business details) and uploads the photos.
+ * Seeds Sanity with the built-in content (content/site.ts: every page, menus, forms and business details) and uploads the photos.
  *
  *   npm run seed           adds documents that do not exist yet (safe to re-run)
  *   npm run seed -- --force  overwrites every seeded document with the built-in copy
@@ -133,7 +133,7 @@ async function buildDocuments() {
     headerNav: navWithKeys(s.headerNav), headerCta: s.headerCta, footerNav: navWithKeys(s.footerNav), popupHeading: s.popupHeading,
     forms: s.forms.map((f) => ({ _key: key(), ...f, fields: withKeys(f.fields) })),
     authors: withKeys(s.authors),
-    tagline: s.tagline, logo: await logo(s.logo),
+    tagline: s.tagline, footerNote: s.footerNote, logo: await logo(s.logo),
   });
   console.log(`Pages, posts and blog lists (${fallbackPages.length})`);
   for (const p of fallbackPages) {
@@ -143,7 +143,7 @@ async function buildDocuments() {
     } else if (p.kind === "archive") {
       docs.push({ ...base, _type: "archive", archive: p.archive, heading: p.heading, category: p.category, author: p.author, authorSlug: p.authorSlug });
     } else {
-      docs.push({ ...base, _type: "page", heroImage: await photo(p.heroImage) });
+      docs.push({ ...base, _type: "page", heroImage: await photo(p.heroImage), eyebrow: p.eyebrow, ctaLabel: p.ctaLabel });
     }
   }
   return docs.map(clean);

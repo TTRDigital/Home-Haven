@@ -1,19 +1,17 @@
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
-import { getPage } from "@/lib/content";
-import { galleryPhotos, pagePhoto } from "@/lib/photos";
-import { plainText, telHref } from "@/lib/site";
+import { pagePhoto } from "@/lib/photos";
+import { telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "./Accent";
-import { Dash, FlashCard, SectionView, layoutOf } from "./Sections";
+import { SectionView, layoutOf } from "./Sections";
 import { Icon } from "@/components/ui/Icon";
-import { GalleryGrid } from "./GalleryGrid";
 
 /**
- * Every page: a full photo banner with the page's one H1, then its sections laid out by what
- * they hold (components/page/Sections.tsx). The home and About pages add the giant strip of
- * service names and the services as flash cards; the home page adds the reasons and the gallery.
+ * Every page: a full photo banner with the page's one H1, then its sections in order, laid out by
+ * what they hold (components/page/Sections.tsx). The home and About pages add the giant strip of
+ * service names after their first section; every other section is the page's own.
  */
 export async function PageView({ page, settings }: { page: Page; settings: SiteSettings }) {
   const home = page.path === "/";
@@ -31,30 +29,22 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
   const photo = page.heroImage || pagePhoto();
   const menuLabel = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label;
   const group = settings.headerNav.find((n) => n.children?.length);
-  const services = home || page.path === "/about" ? await serviceCards(settings) : [];
-  const why = home ? await homeWhy() : undefined;
-
-  // The section with the form closes the page; the extras sit just before it
-  const closing = sections.findIndex((s) => layoutOf(s) === "cta");
-  const cut = closing < 0 ? sections.length : closing;
+  const strip = (home || page.path === "/about") && group ? group.children!.map((c) => c.label) : [];
   let lists = 0;
   const view = (s: Section) => <SectionView key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
 
   return (
     <>
-      <Banner lead={lead} image={photo} eyebrow={home ? settings.tagline : menuLabel || page.title} settings={settings} tall={home} />
-      {sections.slice(0, cut).map(view)}
-      {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
-      {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
-      {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={galleryPhotos()} />}
-      {sections.slice(cut).map(view)}
+      <Banner lead={lead} image={photo} eyebrow={page.eyebrow || (home ? settings.tagline : menuLabel || page.title)} cta={page.ctaLabel || settings.headerCta.label} settings={settings} tall={home} />
+      {sections.slice(0, 1).map(view)}
+      {strip.length > 0 && <Giant items={strip} />}
+      {sections.slice(1).map(view)}
     </>
   );
 }
 
 /** Full photo banner, edge to edge under the clear header: a short amber rule, the headline, the opening words and two buttons. */
-function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image: ImgT | null; eyebrow?: string; settings: SiteSettings; tall: boolean }) {
+function Banner({ lead, image, eyebrow, cta, settings, tall }: { lead: Atom[]; image: ImgT | null; eyebrow?: string; cta: string; settings: SiteSettings; tall: boolean }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
@@ -69,9 +59,9 @@ function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image:
           {eyebrow && <p className="rise text-[11.5px] font-bold uppercase tracking-[0.26em] text-white/80" style={d(120)}>{eyebrow}</p>}
           {h1 && <h1 className="h1 rise mt-4" style={d(200)}><Accent text={h1.text} /></h1>}
           {sub && <h2 className="rise mt-5 max-w-[640px] font-serif text-[1.25rem] font-medium leading-snug tracking-[-0.02em] text-white/90 md:text-[1.6rem]" style={d(300)}>{sub.text}</h2>}
-          {text && <div className="lede rise mt-6 line-clamp-4 max-w-[600px] text-white/85 md:line-clamp-none" style={d(380)}><RichText value={text.body} /></div>}
+          {text && <div className="lede rise mt-6 max-w-[600px] text-white/85" style={d(380)}><RichText value={text.body} /></div>}
           <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={d(460)}>
-            <QuoteButton formKey={settings.headerCta.formKey} className="btn">{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
+            <QuoteButton formKey={settings.headerCta.formKey} className="btn">{cta}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
           </div>
         </div>
@@ -90,53 +80,4 @@ export function Giant({ items }: { items: string[] }) {
     </ul>
   );
   return <div className="overflow-hidden bg-accent py-5 md:py-7"><div className="marquee" style={{ "--dur": "60s" } as React.CSSProperties}>{row(false)}{row(true)}</div></div>;
-}
-
-/** The roof page's "Why Choose" section, shown on the home page too (the live site's words). */
-export async function homeWhy(): Promise<Section | undefined> {
-  const roof = await getPage("/new-page");
-  return roof?.sections.find((s) => s.atoms.some((a) => a._type === "hdg" && /^why choose/i.test(a.text)));
-}
-
-export type Card = { href: string; title: string; text: string; photo: ImgT | null };
-
-/** One flash card per service in the menu: its menu name, its page's photo and its page's opening words. */
-export async function serviceCards(settings: SiteSettings, href: (h: string) => string = (h) => h): Promise<Card[]> {
-  const group = settings.headerNav.find((n) => n.children?.length);
-  const pages = await Promise.all((group?.children || []).map((c) => getPage(c.href)));
-  return (group?.children || []).map((c, i) => {
-    const p = pages[i];
-    const rt = p?.sections[0]?.atoms.find((a) => a._type === "rt");
-    return { href: href(c.href), title: c.label, text: rt && rt._type === "rt" ? plainText(rt.body as never) : "", photo: p?.heroImage || null };
-  });
-}
-
-export function Services({ label, cards }: { label: string; cards: Card[] }) {
-  const n = String(cards.length).padStart(2, "0");
-  return (
-    <section className="section on-dark bg-night">
-      <div className="wrap">
-        <Dash />
-        <h2 className="h2" data-reveal="">{label}</h2>
-        <ol className="stack mt-12" style={{ "--n": cards.length } as React.CSSProperties}>
-          {cards.map((c, i) => (
-            <li key={c.href} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
-              <FlashCard number={String(i + 1).padStart(2, "0")} total={n} title={c.title} body={c.text ? <p>{c.text}</p> : null} photo={c.photo} href={c.href} />
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-export function Gallery({ images }: { images: ImgT[] }) {
-  if (!images.length) return null;
-  return (
-    <section className="section bg-paper">
-      <div className="wrap">
-        <GalleryGrid images={images} head={<h2 className="h2" data-reveal="">Gallery</h2>} />
-      </div>
-    </section>
-  );
 }

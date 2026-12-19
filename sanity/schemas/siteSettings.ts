@@ -25,6 +25,7 @@ export const siteSettings = defineType({
       group: "business",
       of: [defineArrayMember({ type: "object", name: "hoursRow", fields: [defineField({ name: "days", type: "array", of: [defineArrayMember({ type: "string" })], options: { list: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] } }), defineField({ name: "opens", type: "string", description: "24h, e.g. 08:00" }), defineField({ name: "closes", type: "string", description: "24h, e.g. 17:00" })], preview: { select: { d: "days", o: "opens", c: "closes" }, prepare: ({ d, o, c }) => ({ title: `${(d || []).join(", ")}: ${o}–${c}` }) } })],
     }),
+    defineField({ name: "footerNote", title: "Footer small print", type: "string", group: "business", description: "Registration number and legal name, after the copyright line." }),
     defineField({ name: "areaServed", title: "Areas served", type: "array", group: "business", of: [defineArrayMember({ type: "string" })] }),
     defineField({ name: "socials", title: "Social links", type: "array", group: "business", of: [defineArrayMember({ type: "object", name: "social", fields: [defineField({ name: "label", type: "string" }), defineField({ name: "href", type: "url" })] })] }),
     defineField({ name: "headerNav", title: "Main menu", type: "array", group: "menus", of: [defineArrayMember({ type: "navItem" })] }),
@@ -48,6 +49,7 @@ export const siteSettings = defineType({
             defineField({ name: "success", title: "Thank-you line", type: "string" }),
             defineField({ name: "tag", title: "CRM tag (optional)", type: "string" }),
             defineField({ name: "button", title: "Button text", type: "string" }),
+            defineField({ name: "note", title: "Line under the button (optional)", type: "string" }),
             defineField({
               name: "fields",
               type: "array",

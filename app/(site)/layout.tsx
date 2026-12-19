@@ -6,10 +6,10 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { getSettings } from "@/lib/content";
-import { businessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
 
-/** Public site chrome: header, footer, quote pop-up, phone bottom bar, tracking and business schema. */
+/** Public site chrome: header, footer, quote pop-up, phone bottom bar, tracking and the site's schema (the business's own is on the home and contact pages). */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
   return (
@@ -23,7 +23,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
       <JsonLd data={organizationJsonLd(settings)} />
       <JsonLd data={websiteJsonLd(settings)} />
-      <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
       <MotionRoot />
     </QuoteProvider>

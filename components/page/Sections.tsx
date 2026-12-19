@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "./Accent";
+import { Inline } from "@/components/ui/Inline";
 import { Checklist, StepList } from "./ScrollList";
 
 /**
@@ -203,12 +204,12 @@ export function FlashCard({ number, total, title, body, photo, focus, href }: { 
       <div className="grid gap-4 p-5 sm:gap-5 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:p-12">
         <div className="lg:col-span-6">
           <span className="block h-1 w-10 rounded-full bg-accent" aria-hidden="true" />
-          <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.15rem+1.6vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : title}</h3>
+          <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.15rem+1.6vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : <Inline text={title} />}</h3>
         </div>
         {(body || href) && (
           <div className="lg:col-span-5 lg:col-start-8">
             <div className="rounded-[18px] bg-night/60 p-4 ring-1 ring-white/15 backdrop-blur-md sm:p-6">
-              {body && <div className="line-clamp-4 text-[14.5px] leading-[1.65] text-white/90 [&_strong]:text-white">{body}</div>}
+              {body && <div className="text-[14.5px] leading-[1.65] text-white/90 [&_strong]:text-white">{body}</div>}
               {href && <span aria-hidden="true" className={`grid h-10 w-10 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:translate-x-1.5 ${body ? "mt-4" : ""}`}><Icon name="arrow" className="h-4 w-4" /></span>}
             </div>
           </div>
@@ -230,7 +231,7 @@ function Faq({ s }: { s: Section }) {
           {faq.items.map((it, i) => (
             <details key={it._key} className="group rounded-[18px] bg-white px-6 shadow-[0_18px_40px_-30px_rgb(12_16_19/0.4)] ring-1 ring-rule md:px-8" open={i === 0} data-reveal="" style={delay(Math.min(i, 6) * 40)}>
               <summary className="flex items-center justify-between gap-6 py-5 md:py-6">
-                <h2 className="font-serif text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-ink md:text-[1.2rem]">{it.question}</h2>
+                <h2 className="font-serif text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-ink md:text-[1.2rem]"><Inline text={it.question} /></h2>
                 <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-ink transition-all duration-300 group-open:rotate-45 group-open:bg-accent"><svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M1 6h10M6 1v10" /></svg></span>
               </summary>
               <div className="pb-7 pr-6 text-[15.5px] leading-[1.8] md:pr-12"><RichText value={it.answer} /></div>

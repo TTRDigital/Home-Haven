@@ -57,7 +57,7 @@ export function Header({ settings, home = "/" }: Props) {
             <Image src="/images/brand/wordmark-light.png" alt={settings.logo?.alt || settings.businessName} width={560} height={62} priority unoptimized className="h-[15px] w-auto sm:h-[17px]" />
           </Link>
 
-          <nav ref={navRef} aria-label="Main" className="ml-auto hidden items-center gap-8 lg:flex">
+          <nav ref={navRef} aria-label="Main" className="ml-auto hidden items-center gap-6 lg:flex xl:gap-8">
             {settings.headerNav.map((item) =>
               item.children?.length ? (
                 <div key={item.label} className="relative" onMouseEnter={() => setDrop(item.label)} onMouseLeave={() => setDrop(null)}>
@@ -84,7 +84,7 @@ export function Header({ settings, home = "/" }: Props) {
             )}
           </nav>
 
-          <a href={telHref(settings.phoneE164)} className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] text-white transition-colors hover:text-accent md:inline-flex lg:ml-2">
+          <a href={telHref(settings.phoneE164)} className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] text-white transition-colors hover:text-accent md:inline-flex lg:ml-2 lg:hidden xl:inline-flex">
             <Icon name="phone" className="h-4 w-4" />{settings.phone}
           </a>
           <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-sm hidden md:inline-flex">{settings.headerCta.label}</QuoteButton>

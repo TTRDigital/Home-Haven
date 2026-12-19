@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { FormDef } from "@/lib/types";
 import { readAttribution } from "@/lib/attribution";
 import { ga4Event } from "@/lib/ga4";
+import { Inline } from "@/components/ui/Inline";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
@@ -37,8 +38,7 @@ async function recaptchaToken() {
 }
 
 /**
- * The live site's contact form, field for field: same labels, same choices, same button and the
- * same thank-you line in place of the form. Spam guard: hidden honeypot field, a minimum fill
+ * The estimate form (lib/forms.ts), with its thank-you line in place of the form once it is sent. Spam guard: hidden honeypot field, a minimum fill
  * time and reCAPTCHA (when its keys are set).
  */
 export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone: string; className?: string }) {
@@ -101,7 +101,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
           return (
             <label key={f.id} htmlFor={fid} className="flex gap-3 text-[12.5px] leading-relaxed sm:col-span-2">
               <input id={fid} name={f.id} type="checkbox" required={f.required} className="mt-1 h-4 w-4 shrink-0 accent-accent" />
-              <span>{f.text || label}</span>
+              <span><Inline text={f.text || label} /></span>
             </label>
           );
         if (f.type === "checks")
@@ -149,6 +149,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
           {status === "sending" ? "Sending…" : form.button || "Submit"}
         </button>
         <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm text-red-700`}>{status === "error" ? error : ""}</p>
+        {form.note && <p className="mt-3 text-center text-[13px] text-soft"><Inline text={form.note} /></p>}
       </div>
     </form>
   );
