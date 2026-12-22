@@ -25,13 +25,15 @@ export const fallbackSettings: SiteSettings = {
   phone: "(203) 507-3686",
   phoneE164: "+12035073686",
   email: "nick@homehavenct.com",
+  email2: "matt@homehavenct.com",
   locality: "Hamden",
   region: "CT",
   postalCode: "06518",
   tagline: "A home’s haven starts from above.",
-  // The live site shows no opening hours, service-area list or social profiles
-  hours: [],
-  areaServed: [],
+  // From the client's onboarding form: hours to publish, the area they cover, credentials and standing offers
+  hours: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00" }],
+  areaServed: ["New Haven County", "Central Shoreline"],
+  highlights: ["GAF certified", "Free estimates", "Financing available", "Family-owned and operated"],
   socials: [],
   // The live menu: same labels, same pages
   headerNav: [

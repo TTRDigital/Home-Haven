@@ -25,6 +25,8 @@ export const siteSettings = defineType({
       group: "business",
       of: [defineArrayMember({ type: "object", name: "hoursRow", fields: [defineField({ name: "days", type: "array", of: [defineArrayMember({ type: "string" })], options: { list: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] } }), defineField({ name: "opens", type: "string", description: "24h, e.g. 08:00" }), defineField({ name: "closes", type: "string", description: "24h, e.g. 17:00" })], preview: { select: { d: "days", o: "opens", c: "closes" }, prepare: ({ d, o, c }) => ({ title: `${(d || []).join(", ")}: ${o}–${c}` }) } })],
     }),
+    defineField({ name: "email2", title: "Second email", type: "string", group: "business" }),
+    defineField({ name: "highlights", title: "Highlights under the home banner", description: "Short facts: credentials and standing offers the client has confirmed.", type: "array", group: "business", of: [defineArrayMember({ type: "string" })] }),
     defineField({ name: "areaServed", title: "Areas served", type: "array", group: "business", of: [defineArrayMember({ type: "string" })] }),
     defineField({ name: "socials", title: "Social links", type: "array", group: "business", of: [defineArrayMember({ type: "object", name: "social", fields: [defineField({ name: "label", type: "string" }), defineField({ name: "href", type: "url" })] })] }),
     defineField({ name: "headerNav", title: "Main menu", type: "array", group: "menus", of: [defineArrayMember({ type: "navItem" })] }),

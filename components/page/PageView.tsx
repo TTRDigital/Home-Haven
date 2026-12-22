@@ -43,6 +43,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
   return (
     <>
       <Banner lead={lead} image={photo} eyebrow={home ? settings.tagline : menuLabel || page.title} settings={settings} tall={home} />
+      {home && <Highlights items={settings.highlights || []} />}
       {sections.slice(0, cut).map(view)}
       {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
       {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
@@ -77,6 +78,23 @@ function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image:
         </div>
       </div>
     </section>
+  );
+}
+
+/** A slim dark strip under the home banner: credentials and standing offers, each with a check. */
+export function Highlights({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="on-dark border-t border-white/10 bg-night">
+      <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
+        {items.map((t, i) => (
+          <li key={t} className={`flex items-center gap-3 py-5 font-serif text-[14px] font-semibold tracking-[-0.01em] text-white lg:justify-center lg:py-6 lg:text-[15.5px] ${i ? "lg:border-l lg:border-white/10" : ""}`}>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-night"><Icon name="check" className="h-3 w-3" strokeWidth={2.6} /></span>
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

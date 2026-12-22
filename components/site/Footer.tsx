@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteSettings } from "@/lib/types";
-import { telHref } from "@/lib/site";
+import { hoursText, telHref } from "@/lib/site";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 
@@ -42,8 +42,10 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
           <p className={head}>{contact?.label || "Contact"}</p>
           <ul className="mt-5 grid gap-2.5">
             <li><a href={telHref(s.phoneE164)} className={`${item} font-semibold`}>{s.phone}</a></li>
-            {s.email && <li><a href={`mailto:${s.email}`} className={`${item} break-all`}>{s.email}</a></li>}
+            {[s.email, s.email2].filter(Boolean).map((e) => <li key={e}><a href={`mailto:${e}`} className={`${item} break-all`}>{e}</a></li>)}
             <li>{s.locality}, {s.region} {s.postalCode}</li>
+            {hoursText(s.hours).map((h) => <li key={h}>{h}</li>)}
+            {s.areaServed.length > 0 && <li>{s.areaServed.join(" · ")}</li>}
           </ul>
         </div>
       </div>

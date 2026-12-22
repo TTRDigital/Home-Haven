@@ -68,7 +68,8 @@ export function businessJsonLd(s: SiteSettings) {
     telephone: s.phoneE164,
     ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
-    ...(s.areaServed.length ? { areaServed: s.areaServed.map((name) => ({ "@type": "City", name })) } : {}),
+    ...(s.areaServed.length ? { areaServed: s.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })) } : {}),
+    ...(s.hours.length ? { openingHoursSpecification: s.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })) } : {}),
     ...(s.socials.length ? { sameAs: s.socials.map((x) => x.href) } : {}),
     parentOrganization: { "@id": ORG_ID },
     hasOfferCatalog: {
