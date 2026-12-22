@@ -13,7 +13,7 @@ export const PAGE_QUERY = `*[_type in ["page", "post", "archive"] && path == $pa
 export const ALL_PAGES_QUERY = `*[_type in ["page", "post", "archive"] && defined(path)]{_id, "kind": select(_type == "archive" => "archive", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
 
 export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
-  businessName, phone, phoneE164, email, email2, highlights, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},
+  businessName, phone, phoneE164, email, email2, highlights, offers[]{title, text}, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},
   headerNav[]{label, href, children[]{label, href, children[]{label, href}}}, headerCta, footerNav[]{label, href, children[]{label, href}},
   popupHeading, forms[]{formKey, name, redirect, success, tag, button, fields[]{id, type, label, placeholder, required, options, text}},
   tagline, "logo": logo${IMG}, "defaultOgImage": defaultOgImage.asset->url, authors[]{slug, name, role, bio}

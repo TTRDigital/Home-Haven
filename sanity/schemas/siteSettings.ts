@@ -27,6 +27,7 @@ export const siteSettings = defineType({
     }),
     defineField({ name: "email2", title: "Second email", type: "string", group: "business" }),
     defineField({ name: "highlights", title: "Highlights under the home banner", description: "Short facts: credentials and standing offers the client has confirmed.", type: "array", group: "business", of: [defineArrayMember({ type: "string" })] }),
+    defineField({ name: "offers", title: "Current offers (home page)", type: "array", group: "business", of: [defineArrayMember({ type: "object", name: "offer", fields: [defineField({ name: "title", type: "string" }), defineField({ name: "text", type: "text", rows: 2 })] })] }),
     defineField({ name: "areaServed", title: "Areas served", type: "array", group: "business", of: [defineArrayMember({ type: "string" })] }),
     defineField({ name: "socials", title: "Social links", type: "array", group: "business", of: [defineArrayMember({ type: "object", name: "social", fields: [defineField({ name: "label", type: "string" }), defineField({ name: "href", type: "url" })] })] }),
     defineField({ name: "headerNav", title: "Main menu", type: "array", group: "menus", of: [defineArrayMember({ type: "navItem" })] }),

@@ -33,6 +33,10 @@ export const fallbackSettings: SiteSettings = {
   // From the client's onboarding form: hours to publish, the area they cover, credentials and standing offers
   hours: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00" }],
   areaServed: ["New Haven County", "Central Shoreline"],
+  offers: [
+    { title: "Winter special", text: "25% off roof installs this winter." },
+    { title: "Referral program", text: "Refer a family member or friend. You get $350, and they get $350 toward their new roof." },
+  ],
   highlights: ["GAF certified", "Free estimates", "Financing available", "Family-owned and operated"],
   socials: [],
   // The live menu: same labels, same pages

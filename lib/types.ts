@@ -89,6 +89,8 @@ export type SiteSettings = {
   email2?: string;
   /** Short facts shown as a strip under the home banner (credentials and standing offers the client confirmed). */
   highlights?: string[];
+  /** Current offers the client has confirmed, shown on the home page. */
+  offers?: { title: string; text: string }[];
   /** Town and ZIP only, never a street address. */
   locality: string;
   region: string;
