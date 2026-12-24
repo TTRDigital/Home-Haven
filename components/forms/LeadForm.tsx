@@ -70,6 +70,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
     }
     setStatus("sending");
     setError("");
+    let answer: { ok?: boolean; redirect?: string; message?: string } = {};
     try {
       const token = await recaptchaToken();
       const res = await fetch("/api/lead", {
@@ -77,16 +78,19 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Math.round(performance.now() - started.current), token, attribution: readAttribution() }),
       });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
-      if (!res.ok || !json.ok) throw new Error(json.message || failed);
-      window.dataLayer?.push({ event: "form_submit_success", form_name: form.name, form_key: form.formKey });
-      ga4Event("generate_lead", { form_name: form.name, page_path: window.location.pathname });
-      if (json.redirect || form.redirect) window.location.assign(json.redirect || form.redirect);
-      else setStatus("sent");
-    } catch (err) {
-      setStatus("error");
-      setError((err as Error).message || failed);
+      answer = await res.json();
+    } catch {
+      // No connection, or an answer that isn't the site's own: the visitor is asked to call, in our words and not the browser's
     }
+    if (!answer.ok) {
+      setStatus("error");
+      setError(answer.message || failed);
+      return;
+    }
+    window.dataLayer?.push({ event: "form_submit_success", form_name: form.name, form_key: form.formKey });
+    ga4Event("generate_lead", { form_name: form.name, page_path: window.location.pathname });
+    if (answer.redirect || form.redirect) window.location.assign(answer.redirect || form.redirect);
+    else setStatus("sent");
   }
 
   // As on the live site: the thank-you line takes the form's place

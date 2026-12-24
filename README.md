@@ -19,7 +19,7 @@ Checks before every push: `npm run build`, `npm test`, `npm run lint`.
 - `lib/content.ts`: asks Sanity first, falls back to the built-in copy.
 - `components/page/Sections.tsx`: the page layout engine. Each section is laid out by what it holds (form, questions, steps, lists, picture, text).
 - `components/page/FeatureSwitch.tsx`, `ProcessSteps.tsx`, `GalleryGrid.tsx`: the feature switch, the sticky process card and the gallery with full-screen viewer.
-- `app/api/lead/route.ts`: receives the form (honeypot, fill time, reCAPTCHA when keys are set). Delivery is set with environment variables only (`.env.example`).
+- `app/api/lead/route.ts`: receives the form (honeypot, fill time, reCAPTCHA when keys are set). Delivery is set with environment variables only (`.env.example`). `TTR_FORM_SECRET` must be set before launch: only then does the form know whether TTR OS kept a request.
 - `next.config.ts`: only `www.homehavenct.com` may be indexed; every other host gets `X-Robots-Tag: noindex`. `redirects.ts` lists the few old addresses that move.
 - `/studio`: Sanity Studio. `npm run seed` copies the built-in content into Sanity (needs `SANITY_API_TOKEN` in the environment; never in code, chat or commits).
 
