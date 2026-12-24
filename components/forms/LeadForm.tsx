@@ -115,7 +115,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
     // data-ttr-skip: the TTR OS copy is sent by the server with the lead, so the tracker skips this form
     // method="post": should the browser ever send the form itself, nothing goes into the page's address
     // data-late: a press before the scripts have loaded is held (lib/early-form.ts), and this is said if they take long
-    <form ref={ref} method="post" data-late={`Your request has not been sent yet. We are still trying. To reach us now, please call ${phone}.`} data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`relative grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5 ${className}`}>
+    <form ref={ref} method="post" data-late={`Your request has not been sent yet. Please call us at ${phone}.`} data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`relative grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5 ${className}`}>
       {/* Honeypot: people never see or fill this */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Website</label>
