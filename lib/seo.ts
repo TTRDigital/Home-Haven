@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Atom, Page, SiteSettings } from "@/lib/types";
-import { absUrl, hasPlaceholder, plainText, SITE_URL } from "./site.ts";
+import { absUrl, plainText, SITE_URL } from "./site.ts";
 import { servicePaths } from "../content/site.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
@@ -51,11 +51,11 @@ const BUSINESS_ID = `${SITE_URL}/#business`;
 
 /** The service pages (content/site.ts servicePaths), named as in the menu. */
 function services(s: SiteSettings) {
-  const navName = new Map(s.headerNav.flatMap((n) => n.children || []).map((c) => [c.href, c.label]));
+  const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
   return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
 }
 
-/** The business, on the home and contact pages. Town and ZIP only (no street address, no P.O. box); no ratings or reviews markup. */
+/** The business, on every page. Town and ZIP only (no street address, no P.O. box); no ratings or reviews markup. */
 export function businessJsonLd(s: SiteSettings) {
   return {
     "@context": "https://schema.org",
@@ -66,7 +66,7 @@ export function businessJsonLd(s: SiteSettings) {
     logo: absUrl(s.logo?.src || "/images/brand/logo.png"),
     image: absUrl(s.defaultOgImage || "/images/site/roof-aerial.webp"),
     telephone: s.phoneE164,
-    ...(s.email && !hasPlaceholder(s.email) ? { email: s.email } : {}),
+    ...(s.email ? { email: s.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: s.locality, addressRegion: s.region, postalCode: s.postalCode, addressCountry: "US" },
     ...(s.areaServed.length ? { areaServed: s.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })) } : {}),
     ...(s.hours.length ? { openingHoursSpecification: s.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })) } : {}),
@@ -107,29 +107,11 @@ export function breadcrumbJsonLd(p: Page) {
   };
 }
 
-/** Questions and answers that are visible on the page (its FAQ blocks). One whose question or answer still holds a [placeholder] is not final yet, and stays out. */
+/** Questions and answers that are visible on the page (its FAQ blocks). */
 export function visibleFaqs(p: Page): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = [];
-  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) {
-    const ans = plainText(it.answer as never);
-    if (it.question && ans && !hasPlaceholder(it.question) && !hasPlaceholder(ans)) out.push({ q: it.question, a: ans });
-  }
+  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans) out.push({ q: it.question, a: ans }); }
   return out;
-}
-
-/** A trade page's service, offered by the business, in its home town. */
-export function serviceJsonLd(p: Page, s: SiteSettings) {
-  const h1 = atomsOf(p).find((a) => a._type === "hdg" && a.level === 1);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": `${absUrl(p.path)}#service`,
-    name: h1 && h1._type === "hdg" ? h1.text : p.title,
-    serviceType: p.title,
-    url: absUrl(p.path),
-    provider: { "@id": BUSINESS_ID },
-    areaServed: s.areaServed.length ? s.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })) : { "@type": "City", name: `${s.locality}, ${s.region}` },
-  };
 }
 
 export function faqJsonLd(faqs: { q: string; a: string }[]) {
@@ -145,8 +127,7 @@ export function webPageJsonLd(p: Page, description?: string) {
     "@id": absUrl(p.path),
     url: absUrl(p.path),
     name: p.seo.title || p.title,
-    // A description that still holds a placeholder stays out of the data search engines read.
-    ...(description && !hasPlaceholder(description) ? { description } : {}),
+    ...(description ? { description } : {}),
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": BUSINESS_ID },
     ...(img ? { primaryImageOfPage: { "@type": "ImageObject", url: url(img.src), ...(img.alt ? { caption: img.alt } : {}) } } : {}),

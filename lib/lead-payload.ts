@@ -53,7 +53,7 @@ export function ghlPayload(lead: Lead, now = new Date()) {
     phone_raw: phone,
     address: pick(f, /address/i),
     postal_code: pick(f, /zip|postal/i),
-    service_needed: pick(f, /service|help with/i),
+    service_needed: pick(f, /service/i),
     budget: pick(f, /budget/i),
     sms_consent: lead.smsConsent ? "yes" : "no",
     message: pick(f, /message|details|describe/i),

@@ -5,7 +5,7 @@ const SECTIONS = `sections[]{_key, atoms[]{..., _type == "img" => {"image": imag
 
 const SEO = `"seo": {"title": seo.title, "description": seo.description, "canonical": seo.canonical, "robots": seo.robots, "ogTitle": seo.ogTitle, "ogDescription": seo.ogDescription, "ogImage": seo.ogImage.asset->url}`;
 
-export const PAGE_FIELDS = `_id, "kind": select(_type == "archive" => "archive", _type), title, path, eyebrow, ctaLabel, ${SEO}, "heroImage": heroImage${IMG}, "featuredImage": featuredImage${IMG}, date, modified, author, authorSlug, categories, excerpt, archive, heading, category, ${SECTIONS}`;
+export const PAGE_FIELDS = `_id, "kind": select(_type == "archive" => "archive", _type), title, path, ${SEO}, "heroImage": heroImage${IMG}, "featuredImage": featuredImage${IMG}, date, modified, author, authorSlug, categories, excerpt, archive, heading, category, ${SECTIONS}`;
 
 export const PAGE_QUERY = `*[_type in ["page", "post", "archive"] && path == $path] | order(_updatedAt desc)[0]{${PAGE_FIELDS}}`;
 
@@ -13,8 +13,8 @@ export const PAGE_QUERY = `*[_type in ["page", "post", "archive"] && path == $pa
 export const ALL_PAGES_QUERY = `*[_type in ["page", "post", "archive"] && defined(path)]{_id, "kind": select(_type == "archive" => "archive", _type), title, path, "seo": {"robots": seo.robots}, date, modified, author, authorSlug, categories, excerpt, "featuredImage": featuredImage${IMG}, "heroImage": heroImage${IMG}}`;
 
 export const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
-  businessName, phone, phoneE164, email, email2, highlights, offers[]{title, text, active}, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},
+  businessName, phone, phoneE164, email, email2, highlights, offers[]{title, text}, locality, region, postalCode, hours[]{days, opens, closes}, areaServed, socials[]{label, href},
   headerNav[]{label, href, children[]{label, href, children[]{label, href}}}, headerCta, footerNav[]{label, href, children[]{label, href}},
-  popupHeading, footerNote, forms[]{formKey, name, redirect, success, tag, button, note, fields[]{id, type, label, placeholder, required, options, text}},
+  popupHeading, forms[]{formKey, name, redirect, success, tag, button, fields[]{id, type, label, placeholder, required, options, text}},
   tagline, "logo": logo${IMG}, "defaultOgImage": defaultOgImage.asset->url, authors[]{slug, name, role, bio}
 }`;

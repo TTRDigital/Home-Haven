@@ -1,10 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteSettings } from "@/lib/types";
-import { hasPlaceholder, hoursText, telHref } from "@/lib/site";
+import { hoursText, telHref } from "@/lib/site";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
-import { Inline } from "@/components/ui/Inline";
 
 /** Footer: logo and the live site's footer line, the menu, the services and how to reach the company (town and ZIP only). */
 export function Footer({ settings: s }: { settings: SiteSettings }) {
@@ -43,15 +42,22 @@ export function Footer({ settings: s }: { settings: SiteSettings }) {
           <p className={head}>{contact?.label || "Contact"}</p>
           <ul className="mt-5 grid gap-2.5">
             <li><a href={telHref(s.phoneE164)} className={`${item} font-semibold`}>{s.phone}</a></li>
-            {[s.email, s.email2].filter((e): e is string => !!e).map((e) => <li key={e} className="[overflow-wrap:anywhere]">{hasPlaceholder(e) ? <Inline text={e} /> : <a href={`mailto:${e}`} className={item}>{e}</a>}</li>)}
+            {[s.email, s.email2].filter(Boolean).map((e) => <li key={e}><a href={`mailto:${e}`} className={`${item} break-all`}>{e}</a></li>)}
             <li>{s.locality}, {s.region} {s.postalCode}</li>
             {hoursText(s.hours).map((h) => <li key={h}>{h}</li>)}
-            {s.areaServed.length > 0 && <li>{s.areaServed.join(" · ")}</li>}
           </ul>
         </div>
       </div>
+      {!!s.towns?.length && (
+        <nav aria-label={s.areaServed.join(", ")} className="wrap border-t border-white/15 py-8">
+          <p className={head}>{s.areaServed.join(" · ")}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {s.towns.map((t) => <li key={t.href}><Link href={t.href} className={item}>{t.label}</Link></li>)}
+          </ul>
+        </nav>
+      )}
       <div className="border-t border-white/15">
-        <p className="wrap py-6 text-[14px] text-white/60">© {new Date().getFullYear()} {s.businessName}{s.footerNote && <> · <Inline text={s.footerNote} /></>}</p>
+        <p className="wrap py-6 text-[14px] text-white/60">© {new Date().getFullYear()} {s.businessName}</p>
       </div>
     </footer>
   );

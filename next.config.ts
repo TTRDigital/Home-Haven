@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { siteRedirects } from "./redirects";
+import { redirects } from "./redirects";
 
 const PRODUCTION_HOST = "www.homehavenct.com";
 const APEX_HOST = "homehavenct.com";
@@ -38,8 +38,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // One host: the bare domain goes to www (the live site's canonical host), an old address straight to its new page.
-    return siteRedirects(PRODUCTION_HOST, APEX_HOST);
+    return [
+      // One host: the bare domain goes to www (the live site's canonical host), keeping the path.
+      { source: "/:path*", has: [{ type: "host", value: APEX_HOST }], destination: `https://${PRODUCTION_HOST}/:path*`, permanent: true },
+      ...redirects,
+    ];
   },
 };
 

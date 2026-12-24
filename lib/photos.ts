@@ -54,6 +54,11 @@ export function galleryPhotos(): Img[] {
   return LIB.filter((p) => p.tags.some((t) => RULES.some(([, tag]) => tag === t))).map(strip);
 }
 
+/** Roof pictures only: the site is roofing only, so the cards and the gallery use these. */
+export function roofPhotos(): Img[] {
+  return LIB.filter((p) => p.tags.includes("roof")).map(strip);
+}
+
 /** The banner picture for a page that has none of its own (FAQ, Contact): the home page's. */
 export function pagePhoto(): Img | null {
   return LIB[0] ? strip(LIB[0]) : null;

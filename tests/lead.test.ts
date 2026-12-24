@@ -58,26 +58,10 @@ test("no webhook address, key or token is kept in the code", () => {
   }
 });
 
-test("the form is the estimate form from the copy, field for field", () => {
-  assert.deepEqual(QUOTE_FORM.fields.map((f) => `${f.label}${f.required ? "*" : ""}`), ["First name*", "Last name*", "Phone*", "Email*", "Town or ZIP code*", "What do you need help with?*", "When would you like to start?", "Project details", "Call and text consent"]);
-  assert.deepEqual(QUOTE_FORM.fields.find((f) => f.type === "checks")!.options, ["Roof replacement", "Roof repair", "Storm damage", "Siding", "Windows", "Decks", "Bath and shower", "Fire or water damage", "Other"]);
-  assert.equal(QUOTE_FORM.button, "Get My Free Estimate");
-  assert.equal(QUOTE_FORM.name, "Contact Form", "the CRM may sort leads by the form's name");
-});
-
-test("the call and text consent box is optional, unticked and links the privacy policy and terms", () => {
-  const box = QUOTE_FORM.fields.filter((f) => f.type === "acceptance");
-  assert.equal(box.length, 1);
-  assert.ok(!box[0].required);
-  assert.match(box[0].text || "", /not a condition of any purchase/);
-  assert.match(box[0].text || "", /\(\/privacy-policy\)[\s\S]*\(\/terms\)/);
-});
-
-test("the new form's fields reach the CRM: services, town or ZIP, details and an unticked consent", () => {
-  const p = ghlPayload({ form: "Contact Form", page: "https://www.homehavenct.com/free-estimate", fields: { "First name": "Jane", "Last name": "Smith", Phone: "203-555-0100", Email: "j@example.com", "Town or ZIP code": "06518", "What do you need help with?": "Roof repair, Windows", "Project details": "Leak by the chimney" } });
-  assert.equal(p.name, "Jane Smith");
-  assert.equal(p.service_needed, "Roof repair, Windows");
-  assert.equal(p.postal_code, "06518");
-  assert.equal(p.message, "Leak by the chimney");
-  assert.equal(p.sms_consent, "no");
+test("the form is the live contact form, field for field, with no SMS consent line", () => {
+  assert.deepEqual(QUOTE_FORM.fields.map((f) => `${f.label}${f.required ? "*" : ""}`), ["First Name*", "Last Name*", "Email*", "Phone*", "Full address*", "What services are you interested in?*", "Repair or replacement?", "Project start date", "Project Details"]);
+  assert.deepEqual(QUOTE_FORM.fields.find((f) => f.type === "checks")!.options, ["Roofing", "Siding", "Windows", "Gutters", "Decking", "Other"]);
+  assert.equal(QUOTE_FORM.button, "Submit");
+  assert.equal(QUOTE_FORM.success, "Thank you!");
+  assert.ok(!QUOTE_FORM.fields.some((f) => f.type === "acceptance"));
 });

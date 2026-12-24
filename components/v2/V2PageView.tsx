@@ -1,21 +1,20 @@
 import Link from "next/link";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { pagePhoto } from "@/lib/photos";
+import { pagePhoto, roofPhotos } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { Icon } from "@/components/ui/Icon";
-import { Inline } from "@/components/ui/Inline";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 import { SectionView, delay, is, layoutOf, two } from "@/components/page/Sections";
-import { Giant, Offers } from "@/components/page/PageView";
+import { Gallery, Giant, Offers, Services, homeWhy, serviceCards } from "@/components/page/PageView";
 
 /**
- * Second version of every page (under /v2): the same words and the same layout engine as the main
- * site, in a bolder design: a centred banner (on the home page with three of its reasons on a facts
- * bar), a moving strip of services and a few questions from the FAQ page on the home page.
+ * Second version of every page (under /v2): the same live words and the same layout engine as
+ * the main site, in a bolder design with more on each screen: a banner with the quote form in it,
+ * a moving strip of services, the stacking flash cards and a few questions from the FAQ page on the home page.
  */
 export const V2 = "/v2";
 export const v2href = (href: string) => (href.startsWith("/") ? `${V2}${href === "/" ? "" : href}` : href);
@@ -34,28 +33,28 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
   const inV2 = (a: Atom): Atom => (a._type === "btn" && a.href ? { ...a, href: v2href(a.href) } : a);
   const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others].map((x) => ({ ...x, atoms: x.atoms.map(inV2) }));
   const photo = page.heroImage || pagePhoto();
-  const group = settings.headerNav.find((n) => n.children?.length);
-  const strip = (home || page.path === "/about") && group ? group.children!.map((c) => c.label) : [];
-  // The home page's own reasons ("Why ..." list), the first three without placeholders
-  const why = home ? sections.find((s) => layoutOf(s) === "why") : undefined;
-  const facts = (why?.atoms.find(is("list"))?.items || []).map((it) => plainText(it.body as never)).filter((t) => !t.includes("[")).slice(0, 3);
-  const faqPage = home ? await getPage("/faq") : undefined;
+  const services = home || page.path === "/about" ? await serviceCards(settings, v2href) : { label: "", cards: [] };
+  const why = home ? await homeWhy() : undefined;
+  const facts = (why?.atoms.find(is("list"))?.items || []).slice(0, 3).map((it) => plainText(it.body as never));
+  const faqPage = home ? await getPage("/faq-1") : undefined;
   const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
   const cut = closing < 0 ? sections.length : closing;
   let lists = 0;
   const view = (s: Section) => <SectionView key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
-  const label = page.eyebrow || [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
+  const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
 
   return (
     <div className="v2">
-      <Hero lead={lead} image={photo} label={home ? page.eyebrow || settings.tagline || "" : label} cta={page.ctaLabel || settings.headerCta.label} settings={settings} facts={facts} />
-      {sections.slice(0, 1).map(view)}
-      {home && <Offers items={settings.offers || []} settings={settings} />}
-      {strip.length > 0 && <Giant items={strip} />}
-      {sections.slice(1, Math.max(1, cut)).map(view)}
+      <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} facts={facts} />
+      {sections.slice(0, cut).map(view)}
+      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
+      {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
+      {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
+      {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
+      {home && <Gallery images={roofPhotos()} />}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
-      {sections.slice(Math.max(1, cut)).map(view)}
+      {sections.slice(cut).map(view)}
     </div>
   );
 }
@@ -63,7 +62,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
 const plainHeading = (p: Page) => p.sections.flatMap((s) => s.atoms).find(is("hdg"))?.text || p.title;
 
 /** Banner: the photo edge to edge, everything centred on it, and on the home page three facts on a glass bar at its foot. */
-function Hero({ lead, image, label, cta, settings, facts }: { lead: Atom[]; image: ImgT | null; label: string; cta: string; settings: SiteSettings; facts: string[] }) {
+function Hero({ lead, image, label, settings, facts }: { lead: Atom[]; image: ImgT | null; label: string; settings: SiteSettings; facts: string[] }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
@@ -78,7 +77,7 @@ function Hero({ lead, image, label, cta, settings, facts }: { lead: Atom[]; imag
           {sub && <h2 className="rise mt-6 max-w-[680px] font-serif text-[1.35rem] leading-snug text-white md:text-[1.7rem]" style={delay(300)}>{sub.text}</h2>}
           {text && <div className="lede rise mt-6 line-clamp-4 max-w-[640px] md:line-clamp-none" style={delay(380)}><RichText value={text.body} /></div>}
           <div className="rise mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row" style={delay(460)}>
-            <QuoteButton formKey={settings.headerCta.formKey} className="btn">{cta}</QuoteButton>
+            <QuoteButton formKey={settings.headerCta.formKey} className="btn">{settings.headerCta.label}</QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
           </div>
         </div>
@@ -104,13 +103,13 @@ function FaqTeaser({ faq, title }: { faq: FaqAtom; title: string }) {
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div>
           <h2 className="h2" data-reveal=""><Accent text={title} /></h2>
-          <Link href={v2href("/faq")} className="btn group mt-9">FAQ<Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+          <Link href={v2href("/faq-1")} className="btn group mt-9">FAQ<Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
         </div>
         <div className="grid gap-3">
           {faq.items.slice(0, 4).map((it, i) => (
             <details key={it._key} className="group rounded-[18px] bg-white px-6 md:px-8" open={i === 0} data-reveal="" style={delay(i * 60)}>
               <summary className="flex items-center justify-between gap-6 py-6">
-                <h3 className="text-[1.15rem] font-bold text-ink md:text-[1.3rem]"><Inline text={it.question} /></h3>
+                <h3 className="text-[1.15rem] font-bold text-ink md:text-[1.3rem]">{it.question}</h3>
                 <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tint text-ink transition-all duration-300 group-open:rotate-45 group-open:bg-sand"><svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M1 6h10M6 1v10" /></svg></span>
               </summary>
               <div className="pb-7 pr-10"><RichText value={it.answer} /></div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { RichText as RichTextT, Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
-import { Todo } from "@/components/ui/Inline";
 
 const components: PortableTextComponents = {
   types: {
@@ -32,8 +31,6 @@ const components: PortableTextComponents = {
     ),
   },
   marks: {
-    /** Something Home Haven still has to give or confirm (written as [words] in content/pages). */
-    todo: ({ children }) => <Todo>{children}</Todo>,
     link: ({ value, children }) => {
       const href: string = value?.href || "#";
       const external = /^https?:\/\//.test(href) && !href.includes("homehavenct.com");
