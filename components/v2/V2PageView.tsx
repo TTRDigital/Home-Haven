@@ -49,7 +49,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
     <div className="v2">
       <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} facts={facts} />
       {sections.slice(0, cut).map(view)}
-      {home && <Offers items={settings.offers || []} settings={settings} />}
+      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
       {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
       {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}

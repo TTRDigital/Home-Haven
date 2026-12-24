@@ -45,7 +45,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
       <Banner lead={lead} image={photo} eyebrow={home ? settings.tagline : menuLabel || page.title} settings={settings} tall={home} />
       {home && <Highlights items={settings.highlights || []} />}
       {sections.slice(0, cut).map(view)}
-      {home && <Offers items={settings.offers || []} settings={settings} />}
+      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
       {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
       {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
@@ -87,9 +87,9 @@ export function Highlights({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
     <div className="on-dark border-t border-white/10 bg-night">
-      <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
-        {items.map((t, i) => (
-          <li key={t} className={`flex items-center gap-3 py-5 font-serif text-[14px] font-semibold tracking-[-0.01em] text-white lg:justify-center lg:py-6 lg:text-[15.5px] ${i ? "lg:border-l lg:border-white/10" : ""}`}>
+      <ul className="wrap grid grid-cols-2 lg:flex lg:justify-between">
+        {items.map((t) => (
+          <li key={t} className={`flex items-center gap-3 py-5 font-serif text-[14px] font-semibold tracking-[-0.01em] text-white lg:py-6 lg:text-[15px]`}>
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-night"><Icon name="check" className="h-3 w-3" strokeWidth={2.6} /></span>
             {t}
           </li>
@@ -107,7 +107,7 @@ export function Offers({ items, settings }: { items: { title: string; text: stri
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">Offers</h2>
-        <ul className="mt-10 grid gap-4 lg:grid-cols-2 lg:gap-5">
+        <ul className={`mt-10 grid gap-4 lg:gap-5 ${items.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {items.map((o, i) => (
             <li key={o.title} className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-[26px] p-8 md:p-11 ${i === 0 ? "bg-accent text-night" : "bg-coal ring-1 ring-white/10"}`} data-reveal="" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
               <p className={`text-[11.5px] font-bold uppercase tracking-[0.24em] ${i === 0 ? "text-night/75" : "text-accent"}`}>{o.title}</p>

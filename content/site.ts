@@ -5,19 +5,22 @@
  */
 import { legacyPages } from "./legacy/site.data.ts";
 import { QUOTE_FORM } from "../lib/forms.ts";
+import { TOWNS, townPath, withUpdates } from "./updates.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
 /** Service pages, in menu order (schema services, the home page's service list). */
-export const servicePaths = ["/new-page", "/siding", "/new-page-1", "/decks", "/baths-and-showers"];
+export const servicePaths = ["/new-page", "/siding", "/new-page-1", "/decks"];
 
-export const fallbackPages = legacyPages as unknown as Page[];
+export const fallbackPages = withUpdates(legacyPages as unknown as Page[]);
+
+/** The town roofing pages, for the footer. */
+export const townLinks = TOWNS.map((t) => ({ label: t, href: townPath(t) }));
 
 const services = [
   { label: "Roof Replacements", href: "/new-page" },
   { label: "Siding", href: "/siding" },
   { label: "Windows", href: "/new-page-1" },
   { label: "Decks", href: "/decks" },
-  { label: "Baths and Showers", href: "/baths-and-showers" },
 ];
 
 export const fallbackSettings: SiteSettings = {
@@ -33,11 +36,12 @@ export const fallbackSettings: SiteSettings = {
   // From the client's onboarding form: hours to publish, the area they cover, credentials and standing offers
   hours: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00" }],
   areaServed: ["New Haven County", "Central Shoreline"],
+  towns: townLinks,
   offers: [
     { title: "Winter special", text: "25% off roof installs this winter." },
     { title: "Referral program", text: "Refer a family member or friend. You get $350, and they get $350 toward their new roof." },
   ],
-  highlights: ["GAF certified", "Free estimates", "Financing available", "Family-owned and operated"],
+  highlights: ["GAF certified", "BBB listed", "Free estimates", "Financing available", "Family-owned and operated"],
   socials: [],
   // The live menu: same labels, same pages
   headerNav: [

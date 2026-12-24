@@ -13,4 +13,6 @@ export const redirects: Redirect[] = [
   to("/store", "/new-page"),
   to("/store/p/:slug*", "/new-page"),
   to("/cart", "/new-page"),
+  // Baths and showers are no longer offered: the page goes to the home page
+  to("/baths-and-showers", "/"),
 ];

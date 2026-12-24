@@ -97,6 +97,8 @@ export type SiteSettings = {
   postalCode: string;
   hours: { days: string[]; opens: string; closes: string }[];
   areaServed: string[];
+  /** Town pages, listed in the footer. */
+  towns?: NavItem[];
   /** The line under the logo in the footer (the live site's). */
   tagline?: string;
   socials: { label: string; href: string }[];

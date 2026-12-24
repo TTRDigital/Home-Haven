@@ -1,4 +1,5 @@
 import test from "node:test";
+import { TOWNS, townPath } from "../content/updates.ts";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
@@ -7,12 +8,14 @@ import { redirects } from "../redirects.ts";
 const paths = new Set(fallbackPages.map((p) => p.path));
 
 /** Every address the live site (homehavenct.com) serves must exist with its exact URL. */
-const REQUIRED = "/ /about /new-page /siding /new-page-1 /decks /baths-and-showers /faq-1 /contact-5".split(" ");
+const REQUIRED = "/ /about /new-page /siding /new-page-1 /decks /faq-1 /contact-5".split(" ");
 
 test("every live address exists, lowercase with no trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/, p);
-  assert.equal(paths.size, REQUIRED.length);
+  // plus one roofing page per town
+  assert.equal(paths.size, REQUIRED.length + TOWNS.length);
+  for (const t of TOWNS) assert.ok(paths.has(townPath(t)), `missing ${t}`);
 });
 
 test("exactly one H1 per page, and it is the page's first heading", () => {
