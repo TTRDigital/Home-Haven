@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
 import { redirects, siteRedirects, type Redirect } from "../redirects.ts";
+import { HOURS } from "../content/pages/build.ts";
+import { activeOffers, hoursText } from "../lib/site.ts";
 import type { Page } from "../lib/types.ts";
 
 const paths = new Set(fallbackPages.map((p) => p.path));
@@ -152,4 +154,31 @@ test("on the bare domain, every live address reaches its page on www in one hop"
 test("every form on a page is a known form", () => {
   const keys = new Set(fallbackSettings.forms.map((f) => f.formKey));
   for (const p of fallbackPages) for (const a of p.sections.flatMap((s) => s.atoms)) if (a._type === "form") assert.ok(keys.has(a.formKey), `${p.path}: ${a.formKey}`);
+});
+
+test("hours, area and both emails: the pages say the same as the settings", () => {
+  const text = (path: string) => JSON.stringify(fallbackPages.find((p) => p.path === path));
+  assert.deepEqual(hoursText(fallbackSettings.hours), [HOURS]);
+  for (const path of ["/contact", "/free-estimate"]) assert.ok(text(path).includes(HOURS), path);
+  for (const path of ["/contact", "/privacy-policy", "/terms"]) for (const e of [fallbackSettings.email, fallbackSettings.email2]) assert.ok(text(path).includes(`mailto:${e}`), `${path}: ${e}`);
+  assert.ok(fallbackSettings.areaServed.length > 0);
+  for (const path of ["/", "/faq", "/contact", "/about", "/service-areas", "/roof-replacement-hamden-ct", "/roof-repair-hamden-ct", "/storm-damage-roof-repair-hamden-ct", "/siding-replacement-hamden-ct", "/window-replacement-hamden-ct", "/deck-builder-hamden-ct", "/bathroom-remodeling-hamden-ct"])
+    for (const a of fallbackSettings.areaServed) assert.ok(text(path).includes(a), `${path}: ${a}`);
+});
+
+test("an offer shows only once it is switched on, and no page's own words carry one", () => {
+  assert.ok(fallbackSettings.offers!.length === 2, "both offers are kept in the settings");
+  assert.deepEqual(activeOffers(fallbackSettings.offers), [], "none shows until its terms are in");
+  const [first, second] = fallbackSettings.offers!;
+  assert.deepEqual(activeOffers([first, { ...second, active: true }]).map((o) => o.title), [second.title]);
+  assert.deepEqual(activeOffers(undefined), []);
+  assert.doesNotMatch(JSON.stringify(fallbackPages), /% off|\$\d/);
+});
+
+test("GAF certification never goes without the note that its level is still open", () => {
+  const all = JSON.stringify({ fallbackPages, fallbackSettings });
+  assert.doesNotMatch(all, /Master Elite|Certified Plus|President.s Club/i);
+  const count = (part: string) => all.split(part).length - 1;
+  assert.ok(count("GAF certified") > 0);
+  assert.equal(count("GAF certified"), count("[exact level]"));
 });

@@ -89,6 +89,12 @@ export type SiteSettings = {
   phone: string;
   phoneE164: string;
   email?: string;
+  /** A second address to publish beside the first. */
+  email2?: string;
+  /** Short facts shown as a strip under the home banner (credentials and standing offers the client confirmed). */
+  highlights?: string[];
+  /** Offers for the home page. Only one marked `active` is shown (lib/site.ts activeOffers). */
+  offers?: { title: string; text: string; active?: boolean }[];
   /** Town and ZIP only, never a street address. */
   locality: string;
   region: string;

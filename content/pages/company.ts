@@ -1,4 +1,4 @@
-import { CALL, page } from "./build.ts";
+import { AREA, CALL, EMAILS, HOURS, page } from "./build.ts";
 
 export const faq = page({
   id: "faq",
@@ -21,8 +21,8 @@ Q: How do I schedule an estimate?
 A: Call us or send the estimate form on this site. We'll set up a time that suits you for one of our team to come to your home and give you the free estimate. → [Contact us](/contact)
 Q: How soon can you start my project?
 A: That depends on how big the job is and what's already on our schedule. We try to start as soon as we can without letting quality slip.
-Q: [Do you offer financing?]
-A: [Only if they do, with its limits, Q15. Otherwise leave this question out.]
+Q: Do you offer financing?
+A: Yes, financing is available. Ask us about it when you request your free estimate.
 
 ## What should I know about a new roof?
 
@@ -70,9 +70,9 @@ A: [Only as Home Haven confirms it in writing, by trade, items 8, 26 and 29. Oth
 Q: Why choose Home Haven Roofing and Restoration?
 A: We're a family-owned company run by two brothers [with over a decade of experience in home improvement: confirm wording, item 17]. We pride ourselves on honest service and high-quality work, and we treat your home as if it were our own. → [About us](/about)
 Q: Where are you based?
-A: In Hamden, Connecticut. [Street address or service area as Home Haven decides, item 12.] → [Contact us](/contact)
-Q: [Which towns do you serve?]
-A: [Hamden and the towns they confirm, Q8, with a link to the towns page. Until they answer, leave this question out.]
+A: In Hamden, Connecticut. We work with homeowners ${AREA}. → [Contact us](/contact)
+Q: Which towns do you serve?
+A: We work with homeowners in Hamden, ${AREA}. Not sure about your town? Call us and ask. → [Towns we serve](/service-areas)
 
 ## Still have a question?
 
@@ -97,13 +97,13 @@ Have a question, or ready to start a roofing or home improvement project? Call H
 
 **Phone:** [(203) 507-3686](tel:+12035073686)
 
-**Email:** [nick@homehavenct.com](mailto:nick@homehavenct.com) [confirm this is the address to publish, or give a general one; it shows a first name, items 19 and 30]
+**Email:** ${EMAILS}
 
 **Mail:** [mailing address to show, as Home Haven chooses, item 12]
 
-**Hours:** [office hours, and whether they answer calls outside them, Q19, item 30]
+**Hours:** ${HOURS}
 
-**Area we serve:** Hamden and [towns and areas they serve, Q8]
+**Area we serve:** Hamden, New Haven County and the Central Shoreline
 
 ## Get Your Free Estimate
 
@@ -129,7 +129,7 @@ Until the roof is repaired, set a bucket under the drip, move furniture and rugs
 
 ## Which areas do you serve?
 
-We're based in Hamden and work with homeowners in [towns and areas they serve, Q8]. → [Towns we serve](/service-areas)
+We're based in Hamden and work with homeowners ${AREA}. → [Towns we serve](/service-areas)
 
 Related pages: [Home](/) · [Roof replacement](/roof-replacement-hamden-ct) · [Siding replacement](/siding-replacement-hamden-ct) · [Window replacement](/window-replacement-hamden-ct) · [About us](/about)
 `,
@@ -186,7 +186,7 @@ Yes. We're fully licensed and insured. Our Connecticut Home Improvement Contract
 
 ## Where does Home Haven work?
 
-Hamden is home base. From there we serve homeowners in [towns and areas they serve, Q8]. → [Towns we serve](/service-areas)
+Hamden is home base. From there we serve homeowners ${AREA}. → [Towns we serve](/service-areas)
 
 [What homeowners say: real reviews only, with permission, item 20. Leave this block out until there are some. Never star ratings or review counts.]
 
@@ -206,18 +206,16 @@ export const serviceAreas = page({
   path: "/service-areas",
   seo: {
     title: "Towns We Serve Around Hamden, CT | Home Haven Roofing",
-    description: "Based in Hamden, CT, Home Haven Roofing and Restoration serves homeowners in [area, Q8]. See if we cover your town and get a free estimate today.",
+    description: "Based in Hamden, CT, Home Haven Roofing and Restoration serves New Haven County and the Central Shoreline. See if we cover your town and get a free estimate today.",
   },
   body: `
 # Towns We Serve Around Hamden, CT
 
-Home Haven Roofing and Restoration is a roofing contractor based in Hamden, CT, working with homeowners in Hamden and [the towns and areas they confirm, Q8]. If you're looking for a roofer near Hamden and aren't sure whether we cover your town, call ${CALL} and ask. Wherever you live, the estimate is free.
+Home Haven Roofing and Restoration is a roofing contractor based in Hamden, CT, working with homeowners in Hamden, ${AREA}. If you're looking for a roofer near Hamden and aren't sure whether we cover your town, call ${CALL} and ask. Wherever you live, the estimate is free.
 
 ## Which towns does Home Haven serve?
 
 [Town list from Home Haven, item 37: one line per town, in the order they choose. A town links to its own page only once that page is written and live.]
-
-[If Home Haven keeps the wording on today's contact page instead of naming towns: "We're based in Hamden and help homeowners across Connecticut. Call us to check your town." Confirm which, item 37.]
 
 ## Is my town in your service area?
 
@@ -243,7 +241,7 @@ Just the same as in Hamden. We visit for a free inspection or consultation, you 
 ## Service area FAQ
 
 Q: Where is Home Haven based?
-A: In Hamden, Connecticut. [Street address or service area as Home Haven decides, item 12.]
+A: In Hamden, Connecticut. We work with homeowners ${AREA}.
 Q: Is the estimate free outside Hamden too?
 A: Yes. Estimates are free on every roofing and home improvement project.
 Q: [Do you work in my town if it isn't on the list?]
@@ -300,7 +298,7 @@ Within 24 hours of sending the form. We'll talk through the project and book a t
 
 ## Would you rather talk it through first?
 
-Call ${CALL}. [Office hours, item 30.]
+Call ${CALL}, ${HOURS}.
 
 **Built to Protect. Built to Last.**
 

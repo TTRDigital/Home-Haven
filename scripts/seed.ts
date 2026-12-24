@@ -129,7 +129,7 @@ async function buildDocuments() {
   docs.push({
     _id: "siteSettings", _type: "siteSettings",
     businessName: s.businessName, phone: s.phone, phoneE164: s.phoneE164, email: s.email, locality: s.locality, region: s.region, postalCode: s.postalCode,
-    hours: withKeys(s.hours), areaServed: s.areaServed, socials: withKeys(s.socials),
+    hours: withKeys(s.hours), areaServed: s.areaServed, email2: s.email2, highlights: s.highlights, offers: s.offers && withKeys(s.offers), socials: withKeys(s.socials),
     headerNav: navWithKeys(s.headerNav), headerCta: s.headerCta, footerNav: navWithKeys(s.footerNav), popupHeading: s.popupHeading,
     forms: s.forms.map((f) => ({ _key: key(), ...f, fields: withKeys(f.fields) })),
     authors: withKeys(s.authors),

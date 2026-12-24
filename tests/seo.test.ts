@@ -45,7 +45,7 @@ test("FAQ schema only from questions that are on the page, never a placeholder q
   for (const f of faqs) assert.ok(text.includes(JSON.stringify(f.q).slice(1, -1)), f.q);
   const all = fallbackPages.flatMap((p) => visibleFaqs(p));
   assert.ok(all.every((f) => !/\[/.test(f.q) && !/\[/.test(f.a)), "a question or answer with a placeholder reached the schema");
-  assert.ok(text.includes("[Do you offer financing?]"), "the placeholder question is still on the page");
+  assert.ok(text.includes("[What warranty comes with your work?]"), "the placeholder question is still on the page");
 });
 
 test("no placeholder reaches the structured data search engines read", () => {
@@ -57,7 +57,16 @@ test("no placeholder reaches the structured data search engines read", () => {
     ...servicePaths.map((path) => serviceJsonLd(fallbackPages.find((x) => x.path === path)!, fallbackSettings)),
   ];
   for (const s of strings(all)) assert.ok(!hasPlaceholder(s), s);
-  assert.ok(hasPlaceholder(fallbackSettings.email), "the email is still to confirm, so it stays out");
-  assert.equal((businessJsonLd(fallbackSettings) as { email?: string }).email, undefined);
-  assert.equal((businessJsonLd({ ...fallbackSettings, email: "office@example.com" }) as { email?: string }).email, "office@example.com");
+  assert.equal((businessJsonLd(fallbackSettings) as { email?: string }).email, "nick@homehavenct.com");
+  assert.equal((businessJsonLd({ ...fallbackSettings, email: "[email to confirm]" }) as { email?: string }).email, undefined);
+});
+
+test("structured data: weekday hours, and the counties and shoreline are areas, not cities", () => {
+  const ld = businessJsonLd(fallbackSettings) as { areaServed: { "@type": string; name: string }[]; openingHoursSpecification: { dayOfWeek: string[]; opens: string; closes: string }[] };
+  const areas = [{ "@type": "AdministrativeArea", name: "New Haven County" }, { "@type": "AdministrativeArea", name: "Central Shoreline" }];
+  assert.deepEqual(ld.areaServed, areas);
+  assert.equal(ld.openingHoursSpecification[0].dayOfWeek.length, 5);
+  assert.equal(ld.openingHoursSpecification[0].opens, "08:00");
+  assert.equal(ld.openingHoursSpecification[0].closes, "18:00");
+  for (const path of servicePaths) assert.deepEqual((serviceJsonLd(fallbackPages.find((x) => x.path === path)!, fallbackSettings) as { areaServed: unknown }).areaServed, areas, path);
 });

@@ -145,3 +145,8 @@ export function page(p: PageSpec): Page {
 
 /** The phone number as a tap-to-call link, in bold. */
 export const CALL = "**[(203) 507-3686](tel:+12035073686)**";
+
+/** Hours, area and emails as the pages say them: the same facts as in content/site.ts (tests/content.test.ts compares them). */
+export const HOURS = "Monday through Friday, 8am to 6pm";
+export const AREA = "across New Haven County and along the Central Shoreline";
+export const EMAILS = "[nick@homehavenct.com](mailto:nick@homehavenct.com) or [matt@homehavenct.com](mailto:matt@homehavenct.com)";

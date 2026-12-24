@@ -1,4 +1,4 @@
-import { page } from "./build.ts";
+import { EMAILS, page } from "./build.ts";
 
 /**
  * Draft wording for Home Haven, and ideally their lawyer, to approve whole: every line is a promise
@@ -53,7 +53,7 @@ We don't sell your personal information. [Home Haven's lawyer to confirm this li
 
 ## Your choices
 
-You can stop texts at any time by replying STOP, and ask us to stop calling. You can ask us what information we hold about you, or ask us to correct or delete it, by calling [(203) 507-3686](tel:+12035073686) or emailing [email to publish, item 30]. [Any rights under Connecticut's data privacy law, if it applies to Home Haven: their lawyer to say, item 39.]
+You can stop texts at any time by replying STOP, and ask us to stop calling. You can ask us what information we hold about you, or ask us to correct or delete it, by calling [(203) 507-3686](tel:+12035073686) or emailing ${EMAILS}. [Any rights under Connecticut's data privacy law, if it applies to Home Haven: their lawyer to say, item 39.]
 
 ## Children
 
@@ -69,7 +69,7 @@ If we change this policy, we'll post the new version here with a new effective d
 
 ## Contact us
 
-Home Haven Roofing and Restoration, [mailing address, item 12] · [(203) 507-3686](tel:+12035073686) · [email to publish, item 30]
+Home Haven Roofing and Restoration, [mailing address, item 12] · [(203) 507-3686](tel:+12035073686) · ${EMAILS}
 `,
 });
 
@@ -121,6 +121,6 @@ We may update these terms and will post the new version here with a new effectiv
 
 ## Contact us
 
-Home Haven Roofing and Restoration, [mailing address, item 12] · [(203) 507-3686](tel:+12035073686) · [email to publish, item 30]
+Home Haven Roofing and Restoration, [mailing address, item 12] · [(203) 507-3686](tel:+12035073686) · ${EMAILS}
 `,
 });

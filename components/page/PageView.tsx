@@ -5,8 +5,9 @@ import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "./Accent";
-import { SectionView, layoutOf } from "./Sections";
+import { Dash, SectionView, layoutOf } from "./Sections";
 import { Icon } from "@/components/ui/Icon";
+import { Inline } from "@/components/ui/Inline";
 
 /**
  * Every page: a full photo banner with the page's one H1, then its sections in order, laid out by
@@ -36,7 +37,9 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
   return (
     <>
       <Banner lead={lead} image={photo} eyebrow={page.eyebrow || (home ? settings.tagline : menuLabel || page.title)} cta={page.ctaLabel || settings.headerCta.label} settings={settings} tall={home} />
+      {home && <Highlights items={settings.highlights || []} />}
       {sections.slice(0, 1).map(view)}
+      {home && <Offers items={settings.offers || []} settings={settings} />}
       {strip.length > 0 && <Giant items={strip} />}
       {sections.slice(1).map(view)}
     </>
@@ -65,6 +68,47 @@ function Banner({ lead, image, eyebrow, cta, settings, tall }: { lead: Atom[]; i
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** A slim dark strip under the home banner: credentials and standing offers, each with a check. */
+export function Highlights({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="on-dark border-t border-white/10 bg-night">
+      <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
+        {items.map((t, i) => (
+          <li key={t} className={`flex items-center gap-3 py-5 font-serif text-[14px] font-semibold tracking-[-0.01em] text-white lg:justify-center lg:py-6 lg:text-[15.5px] ${i ? "lg:border-l lg:border-white/10" : ""}`}>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-night"><Icon name="check" className="h-3 w-3" strokeWidth={2.6} /></span>
+            <span><Inline text={t} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Current offers: one card each, the first in amber, with the quote button. */
+export function Offers({ items, settings }: { items: { title: string; text: string }[]; settings: SiteSettings }) {
+  if (!items.length) return null;
+  return (
+    <section className="on-dark bg-night py-16 lg:py-24">
+      <div className="wrap">
+        <Dash />
+        <h2 className="h2" data-reveal="">Offers</h2>
+        <ul className="mt-10 grid gap-4 lg:grid-cols-2 lg:gap-5">
+          {items.map((o, i) => (
+            <li key={o.title} className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-[26px] p-8 md:p-11 ${i === 0 ? "bg-accent text-night" : "bg-coal ring-1 ring-white/10"}`} data-reveal="" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+              <p className={`text-[11.5px] font-bold uppercase tracking-[0.24em] ${i === 0 ? "text-night/75" : "text-accent"}`}>{o.title}</p>
+              <div>
+                <p className={`font-serif text-[clamp(1.5rem,1.2rem+1.3vw,2.3rem)] font-semibold leading-[1.12] tracking-[-0.03em] ${i === 0 ? "text-night" : "text-white"}`}>{o.text}</p>
+                <QuoteButton formKey={settings.headerCta.formKey} className={`btn mt-8 ${i === 0 ? "!bg-night !text-white !shadow-none" : ""}`}>{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

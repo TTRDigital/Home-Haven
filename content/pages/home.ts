@@ -1,4 +1,4 @@
-import { CALL, page, photo } from "./build.ts";
+import { AREA, CALL, page, photo } from "./build.ts";
 
 export const home = page({
   id: "home",
@@ -16,7 +16,7 @@ export const home = page({
 
 Home Haven Roofing and Restoration is a family-owned roofing contractor in Hamden, Connecticut. Founded by two brothers [with over 10 years of experience in the home improvement industry: confirm wording, item 17], we replace and repair roofs, install siding and windows, build decks, remodel bathrooms and restore homes after fire and water damage. Every project starts with a free estimate.
 
-Family-owned and operated · Licensed and insured · CT Home Improvement Contractor Reg. HIC.0704461 · Free estimates · [manufacturer certification badge, only if they hold one, Q11]
+Licensed and insured · CT Home Improvement Contractor Reg. HIC.0704461
 
 ## What does Home Haven do?
 
@@ -41,7 +41,9 @@ Home Haven is run by two brothers [names, only if they want them shown]. [How th
 - Free estimates and professional inspections
 - A detailed estimate of materials, cost and timeline before work starts
 - [Their own reason homeowners pick them over other roofers, in their words, Q12]
-- [Warranty, certification or membership, only what they confirm in writing, Q11, Q14]
+- GAF certified [exact level]
+- Financing available
+- [Warranty or membership, only what they confirm in writing, Q11, Q14]
 
 ## How does a project with Home Haven work?
 
@@ -56,7 +58,7 @@ Yes. If storm, fire or water damage hit your home, we help guide you through the
 
 ## Where does Home Haven work?
 
-We're based in Hamden and work with homeowners in [towns and areas they serve, Q8]. → [Towns we serve](/service-areas)
+We're based in Hamden and work with homeowners ${AREA}. → [Towns we serve](/service-areas)
 
 ## See our work
 

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity/client";
 import * as q from "@/lib/sanity/queries";
+import { activeOffers } from "@/lib/site";
 import { fallbackPages, fallbackSettings } from "@/content/site";
 import type { FormDef, Page, SiteSettings } from "@/lib/types";
 
@@ -20,7 +21,8 @@ function stripNulls<T extends object>(o: T): Partial<T> {
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const s = await sanityFetch<SiteSettings | null>(q.SETTINGS_QUERY);
-  return s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
+  const all = s && s.businessName && s.phoneE164 ? { ...fallbackSettings, ...stripNulls(s) } : fallbackSettings;
+  return { ...all, offers: activeOffers(all.offers) };
 });
 
 /** Lowercase, one leading slash, no trailing slash (the live site's address style). */

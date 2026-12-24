@@ -37,5 +37,7 @@ The site reads Sanity only when `NEXT_PUBLIC_HOMEHAVEN_SANITY_PROJECT_ID` is set
 - Addresses are lowercase with no trailing slash. Every address the live site serves is a page or redirects to one in one hop, on www and on the bare domain (`tests/content.test.ts`). One H1 per page.
 - Held from launch, so not built and never linked: the fire and water damage restoration page, the our work page and the town pages.
 - Search engines' structured data never carries a placeholder: no FAQ entry whose question or answer holds one, and no unconfirmed email.
+- Hours, area and emails stand in `content/site.ts` (footer, structured data) and `content/pages/build.ts` (page text). Change both; a test compares them.
+- Offers stand in `content/site.ts` with `active: false` and show nowhere. To show one on the home page, first complete its text with the full terms (what a discount is off, from when to when, any limits), then set `active: true`, or tick "Show on the site" in the Studio.
 - Town and ZIP only (Hamden, CT 06518). No rating or review structured data.
 - Pictures in `content/legacy/photo-library.json` are placeholders until the client sends real job photos.

@@ -10,7 +10,7 @@ import { Inline } from "@/components/ui/Inline";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 import { SectionView, delay, is, layoutOf, two } from "@/components/page/Sections";
-import { Giant } from "@/components/page/PageView";
+import { Giant, Offers } from "@/components/page/PageView";
 
 /**
  * Second version of every page (under /v2): the same words and the same layout engine as the main
@@ -51,6 +51,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
     <div className="v2">
       <Hero lead={lead} image={photo} label={home ? page.eyebrow || settings.tagline || "" : label} cta={page.ctaLabel || settings.headerCta.label} settings={settings} facts={facts} />
       {sections.slice(0, 1).map(view)}
+      {home && <Offers items={settings.offers || []} settings={settings} />}
       {strip.length > 0 && <Giant items={strip} />}
       {sections.slice(1, Math.max(1, cut)).map(view)}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}

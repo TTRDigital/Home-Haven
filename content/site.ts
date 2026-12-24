@@ -27,17 +27,23 @@ export const fallbackSettings: SiteSettings = {
   businessName: "Home Haven Roofing and Restoration",
   phone: "(203) 507-3686",
   phoneE164: "+12035073686",
-  // On today's contact page, but bracketed until Home Haven confirms it stays the public address (items 19 and 30
-  // of the copy's list): the footer shows it as a placeholder, and search engines' business data leaves it out.
-  // Once confirmed, write the bare address here.
-  email: "[nick@homehavenct.com, or a general address: to confirm, item 30]",
+  email: "nick@homehavenct.com",
+  email2: "matt@homehavenct.com",
   locality: "Hamden",
   region: "CT",
   postalCode: "06518",
   tagline: "A home’s haven starts from above.",
-  // No opening hours, town list or social profiles confirmed yet
-  hours: [],
-  areaServed: [],
+  // From the client's onboarding form: hours to publish, the area they cover, credentials and standing offers.
+  // The pages say the hours, the area and the emails too, from content/pages/build.ts.
+  hours: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00" }],
+  areaServed: ["New Haven County", "Central Shoreline"],
+  // An offer shows only with `active: true`. Set it once the text gives the offer's full terms: what a discount
+  // is off, from when to when, and any limits.
+  offers: [
+    { title: "Winter special", text: "25% off roof installs this winter.", active: false },
+    { title: "Referral program", text: "Refer a family member or friend. You get $350, and they get $350 toward their new roof.", active: false },
+  ],
+  highlights: ["GAF certified [exact level]", "Free estimates", "Financing available", "Family-owned and operated"],
   socials: [],
   // The logo links home; six items and the phone number would not fit a laptop-width header
   headerNav: [
@@ -58,9 +64,8 @@ export const fallbackSettings: SiteSettings = {
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms", href: "/terms" },
   ],
-  // The footer's line from the copy. Registration number and legal name from Connecticut's records (Dec 19, 2026);
-  // brackets are for Home Haven to fill (address, hours)
-  footerNote: "CT Reg. HIC.0704461 · Home Haven Roofing and Home Improvements LLC · [street address, or the area served if the address stays hidden, Q18] · [hours, Q19]",
+  // The footer's line from the copy. Registration number and legal name from Connecticut's records (Dec 19, 2026).
+  footerNote: "CT Reg. HIC.0704461 · Home Haven Roofing and Home Improvements LLC",
   popupHeading: "Get Your Free Estimate",
   forms: [QUOTE_FORM],
   logo: { src: "/images/brand/logo.png", alt: "Home Haven Roofing and Restoration", width: 560, height: 488 },

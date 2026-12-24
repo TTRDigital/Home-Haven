@@ -1,4 +1,4 @@
-import { CALL, page, photo } from "./build.ts";
+import { AREA, CALL, page, photo } from "./build.ts";
 
 export const roofReplacement = page({
   id: "roof-replacement",
@@ -13,7 +13,7 @@ export const roofReplacement = page({
   body: `
 # Roof Replacement in Hamden, CT
 
-Home Haven Roofing and Restoration replaces roofs for homeowners in Hamden and [nearby towns, Q8]. We start with a free roof inspection, give you a detailed estimate of materials, cost and timeline, install your new roof, and finish with a final inspection and cleanup. Most residential roof replacements are completed in one day.
+Home Haven Roofing and Restoration replaces roofs for homeowners in Hamden, ${AREA}. We start with a free roof inspection, give you a detailed estimate of materials, cost and timeline, install your new roof, and finish with a final inspection and cleanup. Most residential roof replacements are completed in one day.
 
 ## How do I know if my roof needs replacing?
 
@@ -49,7 +49,7 @@ Most residential roof replacements are finished in one day. A bigger or steeper 
 - **Impact-resistant roofing options.** Shingles made to stand up better to hail and wind-blown debris.
 - [Other roof types they install, only if they do: for example flat roofs, metal or rubber, Q6.]
 
-[Brands they install most often, Q10, and any manufacturer certification, Q11.] We'll help you pick the material and color that suit your home and your budget.
+We're GAF certified [exact level]. [Brands they install most often, Q10.] We'll help you pick the material and color that suit your home and your budget.
 
 [Warranty: the manufacturer and workmanship warranty terms, only as Home Haven confirms them in writing, Q14. If they don't offer one, leave this line out.]
 
@@ -61,7 +61,7 @@ That depends on your policy and on what caused the damage, and your insurance co
 
 It depends on the size and pitch of your roof, the material you choose, and what we find once the old roof is open. Rather than guess, we give you a free, detailed estimate with materials, cost and timeline spelled out before you decide anything.
 
-[Financing: only if they offer it, with its limits, Q15. If not, leave this line out.]
+Financing is available. Ask us about it when you request your free estimate.
 
 ## Why choose Home Haven for your new roof?
 
@@ -110,7 +110,7 @@ export const roofRepair = page({
   body: `
 # Roof Repair in Hamden, CT
 
-Home Haven Roofing and Restoration does roof repair for homeowners in Hamden and [nearby towns, Q8]. If your roof is leaking, or shingles are missing, cracked or curling, we inspect it, give you a free estimate, and tell you whether a repair will do the job or the roof needs replacing.
+Home Haven Roofing and Restoration does roof repair for homeowners in Hamden, ${AREA}. If your roof is leaking, or shingles are missing, cracked or curling, we inspect it, give you a free estimate, and tell you whether a repair will do the job or the roof needs replacing.
 
 [Urgent leaks: only if Home Haven takes urgent or after-hours calls, add one line here with the hours and what they do, for example a temporary cover, Q16. Until they confirm, leave it out: this page promises no emergency service and no response time.]
 
@@ -218,7 +218,7 @@ export const stormDamage = page({
   body: `
 # Storm Damage Roof Repair in Hamden, CT
 
-Home Haven Roofing and Restoration does storm damage roof repair for homeowners in Hamden and [nearby towns, Q8]. After high wind, hail, heavy rain or a fallen branch, we inspect your roof, give you a free estimate, and help guide you through the insurance claim, working directly with your insurance company when needed.
+Home Haven Roofing and Restoration does storm damage roof repair for homeowners in Hamden, ${AREA}. After high wind, hail, heavy rain or a fallen branch, we inspect your roof, give you a free estimate, and help guide you through the insurance claim, working directly with your insurance company when needed.
 
 [Urgent help: only if Home Haven takes urgent or after-hours storm calls, say so here with the hours and what they do, for example a temporary tarp, Q16. Until they confirm, leave this line out: the page promises no emergency service, no 24/7 line and no response time.]
 

@@ -1,4 +1,4 @@
-import { CALL, page, photo } from "./build.ts";
+import { AREA, CALL, page, photo } from "./build.ts";
 
 export const siding = page({
   id: "siding",
@@ -13,7 +13,7 @@ export const siding = page({
   body: `
 # Siding Replacement in Hamden, CT
 
-Home Haven Roofing and Restoration does siding replacement and installation for homeowners in Hamden and [nearby towns, Q8]. Every siding project starts with a consultation, an inspection and a free estimate. We help you choose the material and color, remove the old siding, install the new siding with proper weatherproofing, and finish with a final inspection and cleanup.
+Home Haven Roofing and Restoration does siding replacement and installation for homeowners in Hamden, ${AREA}. Every siding project starts with a consultation, an inspection and a free estimate. We help you choose the material and color, remove the old siding, install the new siding with proper weatherproofing, and finish with a final inspection and cleanup.
 
 ## When is it time to replace your siding?
 
@@ -103,7 +103,7 @@ export const windows = page({
   body: `
 # Window Replacement in Hamden, CT
 
-Home Haven Roofing and Restoration does window replacement and installation for homeowners in Hamden and [nearby towns, Q8]. Every window project starts with a free consultation and estimate. You choose the style, material and energy-efficient options with our help; we take out the old windows, install the new ones, then inspect the work and clean up.
+Home Haven Roofing and Restoration does window replacement and installation for homeowners in Hamden, ${AREA}. Every window project starts with a free consultation and estimate. You choose the style, material and energy-efficient options with our help; we take out the old windows, install the new ones, then inspect the work and clean up.
 
 ## When is it time to replace your windows?
 
@@ -152,7 +152,7 @@ We'll help you pick the style, material and energy options that fit your home, y
 
 It depends on how many windows you're replacing, their size and style, the material you choose, and the condition of the frames and trim around them. Rather than quote a number sight unseen, we give you a free estimate that lists every cost before you decide.
 
-[Financing: only if they offer it, with its limits, Q15. If not, leave this line out.]
+Financing is available. Ask us about it when you request your free estimate.
 
 ## Did a storm break a window?
 
@@ -206,7 +206,7 @@ export const decks = page({
   body: `
 # Deck Builder in Hamden, CT
 
-Home Haven Roofing and Restoration is a family-owned deck builder in Hamden, CT, building custom decks for homeowners in Hamden and [nearby towns, Q8]. We plan each deck around your yard, your house and your budget, build it in pressure-treated wood or composite, and end with a final walkthrough of the finished deck together. Every deck project starts with a free estimate.
+Home Haven Roofing and Restoration is a family-owned deck builder in Hamden, CT, building custom decks for homeowners in Hamden, ${AREA}. We plan each deck around your yard, your house and your budget, build it in pressure-treated wood or composite, and end with a final walkthrough of the finished deck together. Every deck project starts with a free estimate.
 
 ## What kind of deck can Home Haven build for you?
 
@@ -253,7 +253,7 @@ Usually, yes. Most new decks need a building permit from your town's building de
 
 It depends on the size of the deck, how high it sits off the ground, whether it has more than one level, the decking material, and extras like stairs, railings and built-in seating. Rather than give you a number before we've seen your yard, we give you a free estimate with the cost laid out.
 
-[Financing: only if they offer it, with its limits, Q15. If not, leave this line out.]
+Financing is available. Ask us about it when you request your free estimate.
 
 ## Why choose Home Haven for your deck?
 
@@ -306,7 +306,7 @@ export const bath = page({
   body: `
 # Bath and Shower Remodeling in Hamden, CT
 
-Home Haven Roofing and Restoration does bathroom remodeling in Hamden, CT and [nearby towns, Q8], centered on the bath and the shower: walk-in showers, custom tile showers, glass enclosures and bathtub replacements. We design the space with you around your layout, style and budget, install it, then check every detail before we call it done. Every remodeling project starts with a free estimate.
+Home Haven Roofing and Restoration does bathroom remodeling in Hamden, CT, ${AREA}, centered on the bath and the shower: walk-in showers, custom tile showers, glass enclosures and bathtub replacements. We design the space with you around your layout, style and budget, install it, then check every detail before we call it done. Every remodeling project starts with a free estimate.
 
 [Scope: if Home Haven also does the rest of the room (vanities, floors, toilets, lighting, moving plumbing), item 34, widen the title and H1 to "Bathroom Remodeling in Hamden, CT".]
 
@@ -363,7 +363,7 @@ A bathroom you'll enjoy using every day for years, which means one that is:
 
 That depends on the size of the room, whether the layout changes, the tile, glass and fixtures you choose, and what we find once the old shower or tub comes out. We'll look at your bathroom and give you a free estimate with the costs spelled out.
 
-[Financing: only if they offer it, with its limits, Q15. If not, leave this line out.]
+Financing is available. Ask us about it when you request your free estimate.
 
 ## Why choose Home Haven for your bathroom?
 
