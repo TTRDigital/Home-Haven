@@ -7,6 +7,9 @@ import { MIN_FILL_MS } from "@/lib/early-form";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** For whatever the spam checks stop, in the same words for each of them: a person can press again or call, and a bot doesn't learn which check it was. */
+const NOT_SENT = "Your request has not been sent yet. Please try again, or call us at (203) 507-3686.";
+
 const reply = (ok: boolean, message: string, status = 200, extra: object = {}) => NextResponse.json({ ok, message, ...extra }, { status });
 
 /**
@@ -26,10 +29,10 @@ export async function POST(req: NextRequest) {
   const form = formByKey(settings, body.formKey);
   if (!form) return reply(false, "Unknown form.", 400);
   const redirect = form.redirect || ""; // empty: the form shows its thank-you line in place, as on the live site
-  // Spam guard: honeypot and fill time. Bots get a normal-looking answer and nothing is sent.
-  if (body.website || (typeof body.elapsed === "number" && body.elapsed < MIN_FILL_MS)) return reply(true, "ok", 200, { redirect });
+  // Spam guard: honeypot and fill time. Nothing is sent, and nobody is thanked: a quick person can be among them.
+  if (body.website || (typeof body.elapsed === "number" && body.elapsed < MIN_FILL_MS)) return reply(false, NOT_SENT, 400);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!(await verifyRecaptcha(body.token || null, ip))) return reply(false, "Please try again, or call us at (203) 507-3686.", 400);
+  if (!(await verifyRecaptcha(body.token || null, ip))) return reply(false, NOT_SENT, 400);
 
   const fields: Record<string, string> = {};
   for (const f of form.fields) {
