@@ -51,7 +51,7 @@ const BUSINESS_ID = `${SITE_URL}/#business`;
 
 /** The service pages (content/site.ts servicePaths), named as in the menu. */
 function services(s: SiteSettings) {
-  const navName = new Map(s.headerNav.flatMap((n) => n.children || []).map((c) => [c.href, c.label]));
+  const navName = new Map(s.headerNav.flatMap((n) => [n, ...(n.children || [])]).map((c) => [c.href, c.label]));
   return servicePaths.filter((p) => navName.has(p)).map((href) => ({ href, label: navName.get(href)! }));
 }
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { galleryPhotos, pagePhoto } from "@/lib/photos";
+import { pagePhoto, roofPhotos } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
@@ -33,8 +33,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
   const inV2 = (a: Atom): Atom => (a._type === "btn" && a.href ? { ...a, href: v2href(a.href) } : a);
   const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others].map((x) => ({ ...x, atoms: x.atoms.map(inV2) }));
   const photo = page.heroImage || pagePhoto();
-  const group = settings.headerNav.find((n) => n.children?.length);
-  const services = home || page.path === "/about" ? await serviceCards(settings, v2href) : [];
+  const services = home || page.path === "/about" ? await serviceCards(settings, v2href) : { label: "", cards: [] };
   const why = home ? await homeWhy() : undefined;
   const facts = (why?.atoms.find(is("list"))?.items || []).slice(0, 3).map((it) => plainText(it.body as never));
   const faqPage = home ? await getPage("/faq-1") : undefined;
@@ -50,10 +49,10 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
       <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} facts={facts} />
       {sections.slice(0, cut).map(view)}
       {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
-      {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
-      {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
+      {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
+      {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={galleryPhotos()} />}
+      {home && <Gallery images={roofPhotos()} />}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
       {sections.slice(cut).map(view)}
     </div>

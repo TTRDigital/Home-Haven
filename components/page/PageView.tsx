@@ -1,6 +1,6 @@
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { galleryPhotos, pagePhoto } from "@/lib/photos";
+import { pagePhoto, roofPhotos } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
@@ -30,8 +30,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
   const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others];
   const photo = page.heroImage || pagePhoto();
   const menuLabel = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label;
-  const group = settings.headerNav.find((n) => n.children?.length);
-  const services = home || page.path === "/about" ? await serviceCards(settings) : [];
+  const services = home || page.path === "/about" ? await serviceCards(settings) : { label: "", cards: [] };
   const why = home ? await homeWhy() : undefined;
 
   // The section with the form closes the page; the extras sit just before it
@@ -46,10 +45,10 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
       {home && <Highlights items={settings.highlights || []} />}
       {sections.slice(0, cut).map(view)}
       {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
-      {services.length > 0 && group && <Giant items={group.children!.map((c) => c.label)} />}
-      {services.length > 0 && <Services label={group?.label || ""} cards={services} />}
+      {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
+      {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={galleryPhotos()} />}
+      {home && <Gallery images={roofPhotos()} />}
       {sections.slice(cut).map(view)}
     </>
   );
@@ -143,15 +142,34 @@ export async function homeWhy(): Promise<Section | undefined> {
 
 export type Card = { href: string; title: string; text: string; photo: ImgT | null };
 
-/** One flash card per service in the menu: its menu name, its page's photo and its page's opening words. */
-export async function serviceCards(settings: SiteSettings, href: (h: string) => string = (h) => h): Promise<Card[]> {
+/**
+ * The flash cards of the home and About pages. With several service pages in the menu: one card per
+ * service (its menu name, photo and opening words). With roofing alone: one card per kind of roof
+ * the roof page lists, under that list's own heading, each leading to the roof page.
+ */
+export async function serviceCards(settings: SiteSettings, href: (h: string) => string = (h) => h): Promise<{ label: string; cards: Card[] }> {
   const group = settings.headerNav.find((n) => n.children?.length);
-  const pages = await Promise.all((group?.children || []).map((c) => getPage(c.href)));
-  return (group?.children || []).map((c, i) => {
-    const p = pages[i];
-    const rt = p?.sections[0]?.atoms.find((a) => a._type === "rt");
-    return { href: href(c.href), title: c.label, text: rt && rt._type === "rt" ? plainText(rt.body as never) : "", photo: p?.heroImage || null };
-  });
+  if (group) {
+    const pages = await Promise.all(group.children!.map((c) => getPage(c.href)));
+    return {
+      label: group.label,
+      cards: group.children!.map((c, i) => {
+        const rt = pages[i]?.sections[0]?.atoms.find((a) => a._type === "rt");
+        return { href: href(c.href), title: c.label, text: rt && rt._type === "rt" ? plainText(rt.body as never) : "", photo: pages[i]?.heroImage || null };
+      }),
+    };
+  }
+  const roof = await getPage("/new-page");
+  const section = roof?.sections.find((s) => s.atoms.some((a) => a._type === "hdg" && /^roofing materials/i.test(a.text)));
+  const list = section?.atoms.find((a) => a._type === "list");
+  if (!roof || !section || !list || list._type !== "list") return { label: "", cards: [] };
+  const photos = roofPhotos();
+  const pool = photos.length ? photos : roof.heroImage ? [roof.heroImage] : [];
+  const h = section.atoms.find((a) => a._type === "hdg");
+  return {
+    label: h && h._type === "hdg" ? h.text : roof.title,
+    cards: list.items.map((it, i) => ({ href: href("/new-page"), title: plainText(it.body as never), text: "", photo: pool.length ? pool[i % pool.length] : null })),
+  };
 }
 
 export function Services({ label, cards }: { label: string; cards: Card[] }) {
@@ -163,7 +181,7 @@ export function Services({ label, cards }: { label: string; cards: Card[] }) {
         <h2 className="h2" data-reveal="">{label}</h2>
         <ol className="stack mt-12" style={{ "--n": cards.length } as React.CSSProperties}>
           {cards.map((c, i) => (
-            <li key={c.href} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
+            <li key={`${c.href}-${i}`} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
               <FlashCard number={String(i + 1).padStart(2, "0")} total={n} title={c.title} body={c.text ? <p>{c.text}</p> : null} photo={c.photo} href={c.href} />
             </li>
           ))}
@@ -174,7 +192,8 @@ export function Services({ label, cards }: { label: string; cards: Card[] }) {
 }
 
 export function Gallery({ images }: { images: ImgT[] }) {
-  if (!images.length) return null;
+  // A gallery needs a few pictures to be worth showing; it returns once real job photos are in
+  if (images.length < 3) return null;
   return (
     <section className="section bg-paper">
       <div className="wrap">

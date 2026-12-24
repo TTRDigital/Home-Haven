@@ -13,6 +13,9 @@ export const redirects: Redirect[] = [
   to("/store", "/new-page"),
   to("/store/p/:slug*", "/new-page"),
   to("/cart", "/new-page"),
-  // Baths and showers are no longer offered: the page goes to the home page
+  // The site is roofing only: the other service pages go to the home page
   to("/baths-and-showers", "/"),
+  to("/siding", "/"),
+  to("/new-page-1", "/"),
+  to("/decks", "/"),
 ];

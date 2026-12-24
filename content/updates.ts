@@ -5,7 +5,7 @@
  *  - the roof page names cedar shingles and flat roofing and says the company is GAF certified;
  *  - "across Connecticut" becomes the area the client covers;
  *  - the reasons list gains the client's line about who answers the phone;
- *  - Baths and Showers is no longer a page;
+ *  - the site is roofing only: Siding, Windows, Decks and Baths and Showers are no longer pages;
  *  - one roofing page per town in the area (content/updates.ts TOWNS).
  */
 import type { Atom, Page, Section } from "@/lib/types";
@@ -14,7 +14,7 @@ export const AREA = "New Haven County and the Central Shoreline";
 /** Towns with their own roofing page. Edit this list to add or remove a town page. */
 export const TOWNS = ["Hamden", "New Haven", "North Haven", "East Haven", "West Haven", "Branford", "North Branford", "Guilford", "Madison", "Wallingford"];
 export const townPath = (town: string) => `/roofing-${town.toLowerCase().replace(/\s+/g, "-")}-ct`;
-export const REMOVED = ["/baths-and-showers"];
+export const REMOVED = ["/baths-and-showers", "/siding", "/new-page-1", "/decks"];
 
 let n = 0;
 const key = () => `u${String(++n).padStart(3, "0")}`;

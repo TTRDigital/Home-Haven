@@ -205,7 +205,8 @@ export function FlashCard({ number, total, title, body, photo, focus, href }: { 
           <span className="block h-1 w-10 rounded-full bg-accent" aria-hidden="true" />
           <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.15rem+1.6vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : title}</h3>
         </div>
-        {(body || href) && (
+        {!body && href && <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:translate-x-1.5 lg:col-span-1 lg:col-start-12 lg:justify-self-end"><Icon name="arrow" className="h-4 w-4" /></span>}
+        {body && (
           <div className="lg:col-span-5 lg:col-start-8">
             <div className="rounded-[18px] bg-night/60 p-4 ring-1 ring-white/15 backdrop-blur-md sm:p-6">
               {body && <div className="line-clamp-4 text-[14.5px] leading-[1.65] text-white/90 [&_strong]:text-white">{body}</div>}

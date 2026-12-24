@@ -8,7 +8,7 @@ import { redirects } from "../redirects.ts";
 const paths = new Set(fallbackPages.map((p) => p.path));
 
 /** Every address the live site (homehavenct.com) serves must exist with its exact URL. */
-const REQUIRED = "/ /about /new-page /siding /new-page-1 /decks /faq-1 /contact-5".split(" ");
+const REQUIRED = "/ /about /new-page /faq-1 /contact-5".split(" ");
 
 test("every live address exists, lowercase with no trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);

@@ -9,19 +9,13 @@ import { TOWNS, townPath, withUpdates } from "./updates.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
 /** Service pages, in menu order (schema services, the home page's service list). */
-export const servicePaths = ["/new-page", "/siding", "/new-page-1", "/decks"];
+export const servicePaths = ["/new-page"];
 
 export const fallbackPages = withUpdates(legacyPages as unknown as Page[]);
 
 /** The town roofing pages, for the footer. */
 export const townLinks = TOWNS.map((t) => ({ label: t, href: townPath(t) }));
 
-const services = [
-  { label: "Roof Replacements", href: "/new-page" },
-  { label: "Siding", href: "/siding" },
-  { label: "Windows", href: "/new-page-1" },
-  { label: "Decks", href: "/decks" },
-];
 
 export const fallbackSettings: SiteSettings = {
   businessName: "Home Haven Roofing and Restoration",
@@ -47,7 +41,7 @@ export const fallbackSettings: SiteSettings = {
   headerNav: [
     { label: "Home", href: "/" },
     { label: "About Us", href: "/about" },
-    { label: "Services", href: "/new-page", children: services },
+    { label: "Services", href: "/new-page" },
     { label: "FAQ", href: "/faq-1" },
   ],
   headerCta: { label: "Get Free Quote", formKey: QUOTE_FORM.formKey },
