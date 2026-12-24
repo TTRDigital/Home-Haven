@@ -105,7 +105,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
   }
 
   // As on the live site: the thank-you line takes the form's place
-  if (status === "sent") return <p ref={showThanks} tabIndex={-1} role="status" className={`h3 py-6 outline-none ${className}`}>{form.success || "Thank you!"}</p>;
+  if (status === "sent") return <p ref={showThanks} tabIndex={-1} role="status" className={`h3 py-6 text-ink outline-none ${className}`}>{form.success || "Thank you!"}</p>;
 
   const input = "mt-2 h-12 w-full rounded-xl border border-rule bg-white px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-soft focus:border-ink focus:ring-1 focus:ring-ink";
   const labelCls = "block text-[13.5px] font-semibold text-ink";
