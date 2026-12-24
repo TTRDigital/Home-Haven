@@ -60,7 +60,7 @@ test("no webhook address, key or token is kept in the code", () => {
 
 test("the form is the live contact form, field for field, with no SMS consent line", () => {
   assert.deepEqual(QUOTE_FORM.fields.map((f) => `${f.label}${f.required ? "*" : ""}`), ["First Name*", "Last Name*", "Email*", "Phone*", "Full address*", "What services are you interested in?*", "Repair or replacement?", "Project start date", "Project Details"]);
-  assert.deepEqual(QUOTE_FORM.fields.find((f) => f.type === "checks")!.options, ["Roofing", "Siding", "Windows", "Gutters", "Decking", "Other"]);
+  assert.deepEqual(QUOTE_FORM.fields.find((f) => f.type === "checks")!.options, ["Roofing", "Gutters", "Other"]);
   assert.equal(QUOTE_FORM.button, "Submit");
   assert.equal(QUOTE_FORM.success, "Thank you!");
   assert.ok(!QUOTE_FORM.fields.some((f) => f.type === "acceptance"));
