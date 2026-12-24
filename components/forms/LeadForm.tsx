@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { FormDef } from "@/lib/types";
 import { readAttribution } from "@/lib/attribution";
+import { takeOverForm } from "@/lib/early-form";
 import { ga4Event } from "@/lib/ga4";
 
 const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
@@ -36,6 +37,8 @@ async function recaptchaToken() {
   return new Promise<string>((resolve) => g.ready(() => g.execute(RECAPTCHA_KEY, { action: "submit" }).then(resolve, () => resolve(""))));
 }
 
+const never = () => () => {};
+
 /**
  * The live site's contact form, field for field: same labels, same choices, same button and the
  * same thank-you line in place of the form. Spam guard: hidden honeypot field, a minimum fill
@@ -43,10 +46,17 @@ async function recaptchaToken() {
  */
 export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone: string; className?: string }) {
   const id = useId();
-  const started = useRef(0);
+  const ref = useRef<HTMLFormElement>(null);
+  // When the visitor could start filling: a form in the page's HTML from the moment the page opened (0), however late
+  // the scripts came; one that opens later (the pop-up, the next page) from then on
+  const inHtml = useSyncExternalStore(never, () => false, () => true);
+  const started = useRef(inHtml ? 0 : -1);
   const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
   const [error, setError] = useState("");
-  useEffect(() => { started.current = Date.now(); }, []);
+  useEffect(() => {
+    if (started.current < 0) started.current = performance.now();
+    if (ref.current) takeOverForm(ref.current);
+  }, []);
   const failed = `Something went wrong. Please call us at ${phone}.`;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -65,7 +75,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Date.now() - started.current, token, attribution: readAttribution() }),
+        body: JSON.stringify({ formKey: form.formKey, fields, page: window.location.href, website: data.get("website") || "", elapsed: Math.round(performance.now() - started.current), token, attribution: readAttribution() }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; message?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || failed);
@@ -88,7 +98,9 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
 
   return (
     // data-ttr-skip: the TTR OS copy is sent by the server with the lead, so the tracker skips this form
-    <form data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`relative grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5 ${className}`}>
+    // method="post": should the browser ever send the form itself, nothing goes into the page's address
+    // data-late: a press before the scripts have loaded is held (lib/early-form.ts), and this is said if they take long
+    <form ref={ref} method="post" data-late={`Your request has not been sent yet. We are still trying. To reach us now, please call ${phone}.`} data-ttr-skip="" onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`relative grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5 ${className}`}>
       {/* Honeypot: people never see or fill this */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Website</label>
@@ -148,6 +160,12 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
         <button type="submit" disabled={status === "sending"} className="btn w-full disabled:opacity-60">
           {status === "sending" ? "Sending…" : form.button || "Submit"}
         </button>
+        {/* Written by the early press script, before React is there */}
+        <p data-early-note="" role="status" className="text-sm text-ink [&:not(:empty)]:mt-3" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+        <noscript>
+          <style>{"form [type=submit]{display:none}"}</style>
+          <p className="text-sm text-ink">This form needs JavaScript, which is off in your browser. Please call us at <span className="whitespace-nowrap">{phone}</span>.</p>
+        </noscript>
         <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm text-red-700`}>{status === "error" ? error : ""}</p>
       </div>
     </form>

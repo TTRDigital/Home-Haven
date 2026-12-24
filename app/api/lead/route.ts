@@ -2,12 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { deliverLead, verifyRecaptcha } from "@/lib/lead";
 import { cleanAttribution } from "@/lib/attribution";
 import { formByKey, getSettings } from "@/lib/content";
+import { MIN_FILL_MS } from "@/lib/early-form";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Forms filled faster than this are bots (people need several seconds). */
-const MIN_FILL_MS = 2500;
 const reply = (ok: boolean, message: string, status = 200, extra: object = {}) => NextResponse.json({ ok, message, ...extra }, { status });
 
 /**
