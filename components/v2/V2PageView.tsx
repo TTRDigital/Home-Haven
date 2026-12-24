@@ -75,7 +75,7 @@ function Hero({ lead, image, label, settings, facts }: { lead: Atom[]; image: Im
           {label && <p className="chip rise" style={delay(100)}>{label}</p>}
           {h1 && <h1 className="h1 rise mt-7 max-w-[1000px] !text-[clamp(2.9rem,7.4vw,6.6rem)] !leading-[1.02]" style={delay(200)}><Accent text={h1.text} /></h1>}
           {sub && <h2 className="rise mt-6 max-w-[680px] font-serif text-[1.35rem] leading-snug text-white md:text-[1.7rem]" style={delay(300)}>{sub.text}</h2>}
-          {text && <div className="lede rise mt-6 line-clamp-4 max-w-[640px] md:line-clamp-none" style={delay(380)}><RichText value={text.body} /></div>}
+          {text && <div className="lede rise mt-6 max-w-[640px]" style={delay(380)}><RichText value={text.body} /></div>}
           <div className="rise mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row" style={delay(460)}>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn">{settings.headerCta.label}</QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>

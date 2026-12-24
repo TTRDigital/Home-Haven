@@ -1,17 +1,18 @@
 /**
  * Built-in copy of the live site (homehavenct.com), used whenever Sanity is empty or unreachable.
- * Pages come from the live site's words (generated file); business facts are below.
+ * Pages come from the live site's words (generated file), plus the new ones in content/pages; business facts are below.
  * Location is town and ZIP only: the live site shows a P.O. box, which is not shown here.
  */
 import { legacyPages } from "./legacy/site.data.ts";
 import { QUOTE_FORM } from "../lib/forms.ts";
 import { TOWNS, townPath, withUpdates } from "./updates.ts";
+import { addedPages } from "./pages/index.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
 /** Service pages, in menu order (schema services, the home page's service list). */
 export const servicePaths = ["/new-page"];
 
-export const fallbackPages = withUpdates(legacyPages as unknown as Page[]);
+export const fallbackPages = [...withUpdates(legacyPages as unknown as Page[]), ...addedPages];
 
 /** The town roofing pages, for the footer. */
 export const townLinks = TOWNS.map((t) => ({ label: t, href: townPath(t) }));
@@ -50,6 +51,10 @@ export const fallbackSettings: SiteSettings = {
     { label: "About Us", href: "/about" },
     { label: "FAQ", href: "/faq-1" },
     { label: "Contact", href: "/contact-5" },
+    { label: "Roof Repair", href: "/roof-repair-hamden-ct" },
+    { label: "Storm Damage", href: "/storm-damage-roof-repair-hamden-ct" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Terms", href: "/terms" },
   ],
   popupHeading: "Get a Free Estimate",
   forms: [QUOTE_FORM],

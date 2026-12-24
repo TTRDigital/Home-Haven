@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Atom, Page, SiteSettings } from "@/lib/types";
-import { absUrl, plainText, SITE_URL } from "./site.ts";
+import { absUrl, hasPlaceholder, plainText, SITE_URL } from "./site.ts";
 import { servicePaths } from "../content/site.ts";
 
 const atomsOf = (p: Page): Atom[] => p.sections.flatMap((s) => s.atoms);
@@ -107,10 +107,10 @@ export function breadcrumbJsonLd(p: Page) {
   };
 }
 
-/** Questions and answers that are visible on the page (its FAQ blocks). */
+/** Questions and answers that are visible on the page (its FAQ blocks). One that still holds a [placeholder] is not final yet, and stays out. */
 export function visibleFaqs(p: Page): { q: string; a: string }[] {
   const out: { q: string; a: string }[] = [];
-  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans) out.push({ q: it.question, a: ans }); }
+  for (const a of atomsOf(p)) if (a._type === "faq") for (const it of a.items) { const ans = plainText(it.answer as never); if (it.question && ans && !hasPlaceholder(it.question + ans)) out.push({ q: it.question, a: ans }); }
   return out;
 }
 

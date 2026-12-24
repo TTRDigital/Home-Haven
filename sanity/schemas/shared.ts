@@ -68,6 +68,7 @@ export const richText = defineType({
         decorators: [
           { title: "Bold", value: "strong" },
           { title: "Italic", value: "em" },
+          { title: "To confirm (placeholder)", value: "todo" },
         ],
         annotations: [linkAnnotation],
       },

@@ -134,3 +134,8 @@ details > summary::-webkit-details-marker { display: none; }
 .v2 .chip { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 8px 16px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; background: rgb(255 255 255 / 0.1); color: #fff; border: 1px solid rgb(255 255 255 / 0.2); }
 .v2 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--color-accent); }
 @media (max-width: 640px) { .v2 .chip { font-size: 10px; letter-spacing: 0.12em; padding: 7px 13px; } }
+
+/* Placeholders: words Home Haven still has to give or confirm ([words] in content/pages). Loud on purpose. */
+mark.todo { background: #ffd9ec; color: #7d0a46; font-weight: 500; border-radius: 4px; padding: 0.05em 0.3em; outline: 1.5px dashed #d63384; outline-offset: -1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; -webkit-text-stroke: 0; }
+/* Links inside list rows and step cards read as links */
+main .h3 a, main .stack-card .prose-site a { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }

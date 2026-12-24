@@ -3,6 +3,7 @@ import { TOWNS, townPath } from "../content/updates.ts";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
+import { addedPages } from "../content/pages/index.ts";
 import { redirects } from "../redirects.ts";
 
 const paths = new Set(fallbackPages.map((p) => p.path));
@@ -13,8 +14,8 @@ const REQUIRED = "/ /about /new-page /faq-1 /contact-5".split(" ");
 test("every live address exists, lowercase with no trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/, p);
-  // plus one roofing page per town
-  assert.equal(paths.size, REQUIRED.length + TOWNS.length);
+  // plus one roofing page per town, and the pages in content/pages
+  assert.equal(paths.size, REQUIRED.length + TOWNS.length + addedPages.length);
   for (const t of TOWNS) assert.ok(paths.has(townPath(t)), `missing ${t}`);
 });
 
