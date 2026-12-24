@@ -65,7 +65,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
   const [presses, setPresses] = useState(0);
   useEffect(() => {
     if (started.current < 0) started.current = performance.now();
-    if (ref.current) takeOverForm(ref.current);
+    if (ref.current && takeOverForm(ref.current)) started.current = 0;
   }, []);
   const failed = `Something went wrong. Please call us at ${phone}.`;
 
