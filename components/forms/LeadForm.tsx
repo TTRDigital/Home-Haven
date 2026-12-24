@@ -39,6 +39,15 @@ async function recaptchaToken() {
 
 const never = () => () => {};
 
+// The form's answer comes onto the screen wherever the visitor has scrolled to. Fixed functions: written inside the
+// tag, they would run again each time the form is drawn.
+const showNote = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
+/** The thank-you replaces the form, and the pressed button with it: it takes the focus, so screen readers read it. */
+const showThanks = (el: HTMLElement | null) => {
+  el?.focus({ preventScroll: true });
+  showNote(el);
+};
+
 /**
  * The live site's contact form, field for field: same labels, same choices, same button and the
  * same thank-you line in place of the form. Spam guard: hidden honeypot field, a minimum fill
@@ -53,6 +62,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
   const started = useRef(inHtml ? 0 : -1);
   const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
   const [error, setError] = useState("");
+  const [presses, setPresses] = useState(0);
   useEffect(() => {
     if (started.current < 0) started.current = performance.now();
     if (ref.current) takeOverForm(ref.current);
@@ -61,6 +71,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setPresses((n) => n + 1);
     const data = new FormData(e.currentTarget);
     const fields: Record<string, string> = {};
     for (const f of form.fields) {
@@ -94,7 +105,7 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
   }
 
   // As on the live site: the thank-you line takes the form's place
-  if (status === "sent") return <p role="status" className={`h3 py-6 ${className}`}>{form.success || "Thank you!"}</p>;
+  if (status === "sent") return <p ref={showThanks} tabIndex={-1} role="status" className={`h3 py-6 outline-none ${className}`}>{form.success || "Thank you!"}</p>;
 
   const input = "mt-2 h-12 w-full rounded-xl border border-rule bg-white px-4 text-[16px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-soft focus:border-ink focus:ring-1 focus:ring-ink";
   const labelCls = "block text-[13.5px] font-semibold text-ink";
@@ -170,7 +181,8 @@ export function LeadForm({ form, phone, className = "" }: { form: FormDef; phone
           <style>{"form [type=submit]{display:none}"}</style>
           <p className="text-sm text-ink">This form needs JavaScript, which is off in your browser. Please call us at <span className="whitespace-nowrap">{phone}</span>.</p>
         </noscript>
-        <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm text-red-700`}>{status === "error" ? error : ""}</p>
+        {/* A new line for each press, so the same answer twice is shown and read out twice */}
+        <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm text-red-700`}>{status === "error" ? <span key={presses} ref={showNote}>{error}</span> : ""}</p>
       </div>
     </form>
   );

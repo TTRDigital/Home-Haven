@@ -9,7 +9,8 @@ function page(t: test.TestContext, { opened = 60_000, ours = true } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   t.mock.method(performance, "now", () => opened);
   let onSubmit: (e: unknown) => void = () => {};
-  const note = { textContent: "" };
+  let shown = 0;
+  const note = { textContent: "", scrollIntoView: () => shown++ };
   let sent = 0;
   const press = () => {
     let stopped = false;
@@ -18,7 +19,7 @@ function page(t: test.TestContext, { opened = 60_000, ours = true } = {}) {
   };
   const form = { hasAttribute: () => ours, getAttribute: () => LATE, querySelector: (q: string) => (q === "[data-early-note]" ? note : { click: press }) };
   new Function("document", EARLY_FORM_SCRIPT)({ addEventListener: (_: string, f: typeof onSubmit) => (onSubmit = f) });
-  return { note, press, ready: () => takeOverForm(form as unknown as HTMLFormElement), sent: () => sent };
+  return { note, press, ready: () => takeOverForm(form as unknown as HTMLFormElement), sent: () => sent, shown: () => shown };
 }
 
 test("a press before the form is ready is held, and sent once when it is", (t) => {
@@ -26,6 +27,7 @@ test("a press before the form is ready is held, and sent once when it is", (t) =
   p.press();
   p.press();
   assert.equal(p.note.textContent, HELD);
+  assert.equal(p.shown(), 1);
   assert.equal(p.sent(), 0);
   p.ready();
   t.mock.timers.tick(0);
