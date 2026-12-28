@@ -205,17 +205,17 @@ export function FlashCard({ number, total, title, body, photo, focus, href }: { 
           <span className="block h-1 w-10 rounded-full bg-accent" aria-hidden="true" />
           <h3 className="mt-3 font-serif text-[clamp(1.5rem,1.15rem+1.6vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{href ? <Link href={href} className="after:absolute after:inset-0">{title}</Link> : title}</h3>
         </div>
-        {!body && href && <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:translate-x-1.5 lg:col-span-1 lg:col-start-12 lg:justify-self-end"><Icon name="arrow" className="h-4 w-4" /></span>}
+        {!body && href && <span aria-hidden="true" className="grid h-12 w-12 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:translate-x-1.5 lg:col-span-1 lg:col-start-12 lg:justify-self-end"><Icon name="arrow" className="h-4 w-4" /></span>}
         {body && (
           <div className="lg:col-span-5 lg:col-start-8">
             <div className="rounded-[18px] bg-night/60 p-4 ring-1 ring-white/15 backdrop-blur-md sm:p-6">
               {body && <div className="text-[14.5px] leading-[1.65] text-white/90 [&_strong]:text-white">{body}</div>}
-              {href && <span aria-hidden="true" className={`grid h-10 w-10 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:translate-x-1.5 ${body ? "mt-4" : ""}`}><Icon name="arrow" className="h-4 w-4" /></span>}
+              {href && <span aria-hidden="true" className={`grid h-10 w-10 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:translate-x-1.5 ${body ? "mt-4" : ""}`}><Icon name="arrow" className="h-4 w-4" /></span>}
             </div>
           </div>
         )}
       </div>
-      <p className="p-5 font-serif text-[13px] font-semibold tracking-[0.14em] text-white/80 sm:p-8 lg:p-12" aria-hidden="true"><span className="text-accent">{number}</span> / {total}</p>
+      <p className="p-5 font-serif text-[13px] font-semibold tracking-[0.14em] text-white/80 sm:p-8 lg:p-12" aria-hidden="true"><span className="text-sand">{number}</span> / {total}</p>
     </article>
   );
 }
@@ -232,7 +232,7 @@ function Faq({ s }: { s: Section }) {
             <details key={it._key} className="group rounded-[18px] bg-white px-6 shadow-[0_18px_40px_-30px_rgb(12_16_19/0.4)] ring-1 ring-rule md:px-8" open={i === 0} data-reveal="" style={delay(Math.min(i, 6) * 40)}>
               <summary className="flex items-center justify-between gap-6 py-5 md:py-6">
                 <h2 className="font-serif text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-ink md:text-[1.2rem]">{it.question}</h2>
-                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-ink transition-all duration-300 group-open:rotate-45 group-open:bg-accent"><svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M1 6h10M6 1v10" /></svg></span>
+                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-ink transition-all duration-300 group-open:rotate-45 group-open:bg-accent group-open:text-onaccent"><svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M1 6h10M6 1v10" /></svg></span>
               </summary>
               <div className="pb-7 pr-6 text-[15.5px] leading-[1.8] md:pr-12"><RichText value={it.answer} /></div>
             </details>
@@ -255,7 +255,7 @@ function Contact({ s }: { s: Section }) {
               <a href={b.href} className={`group flex h-full min-h-[200px] flex-col justify-between rounded-[26px] p-8 transition-transform duration-500 ease-out hover:-translate-y-1.5 md:p-11 ${i % 2 ? "bg-white ring-1 ring-rule" : "on-dark bg-night"}`}>
                 <span className="flex items-center justify-between">
                   <span className="eyebrow">{b.title}</span>
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name={/^mailto:/.test(b.href || "") ? "mail" : "phone"} className="h-5 w-5" /></span>
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name={/^mailto:/.test(b.href || "") ? "mail" : "phone"} className="h-5 w-5" /></span>
                 </span>
                 <span className={`mt-8 block break-all font-serif text-[1.5rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.2rem] ${i % 2 ? "text-ink" : "text-white"}`}>{b.text}</span>
               </a>
@@ -286,7 +286,7 @@ function Cta({ s, ctx, form }: { s: Section; ctx: Ctx; form?: FormDef }) {
           {h && <Heading atom={h} />}
           <Texts atoms={s.atoms} settings={settings} className="lede mt-6 max-w-[32rem]" />
           <a href={telHref(settings.phoneE164)} className="group mt-9 inline-flex items-center gap-4" data-reveal="">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-night transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name="phone" className="h-5 w-5" /></span>
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:rotate-[-12deg]"><Icon name="phone" className="h-5 w-5" /></span>
             <span className="font-serif text-[1.9rem] font-semibold tracking-[-0.03em] text-white md:text-[2.4rem]">{settings.phone}</span>
           </a>
         </div>
