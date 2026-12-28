@@ -46,7 +46,7 @@ export function Header({ settings, home = "/" }: Props) {
 
   const current = (href: string) => pathname === href;
   const solid = scrolled || open;
-  const link = "inline-flex items-center whitespace-nowrap py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-white aria-[current=page]:text-accent";
+  const link = "inline-flex items-center whitespace-nowrap py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-white/80 transition-colors hover:text-white aria-[current=page]:text-sand";
 
   return (
     <>
@@ -71,7 +71,7 @@ export function Header({ settings, home = "/" }: Props) {
                         <li key={c.href}>
                           <Link href={c.href} aria-current={current(c.href) ? "page" : undefined} className="group flex items-center justify-between rounded-xl px-4 py-3 text-[14.5px] font-semibold text-ink transition-colors hover:bg-paper aria-[current=page]:bg-paper">
                             {c.label}
-                            <span className="grid h-7 w-7 -translate-x-1 place-items-center rounded-full bg-accent text-night opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
+                            <span className="grid h-7 w-7 -translate-x-1 place-items-center rounded-full bg-accent text-onaccent opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
                           </Link>
                         </li>
                       ))}
@@ -84,7 +84,7 @@ export function Header({ settings, home = "/" }: Props) {
             )}
           </nav>
 
-          <a href={telHref(settings.phoneE164)} className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] text-white transition-colors hover:text-accent md:inline-flex lg:ml-2">
+          <a href={telHref(settings.phoneE164)} className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] text-white transition-colors hover:text-sand md:inline-flex lg:ml-2">
             <Icon name="phone" className="h-4 w-4" />{settings.phone}
           </a>
           <QuoteButton formKey={settings.headerCta.formKey} className="btn btn-sm hidden md:inline-flex">{settings.headerCta.label}</QuoteButton>
@@ -103,7 +103,7 @@ export function Header({ settings, home = "/" }: Props) {
               <li key={item.label} className="border-t border-white/10">
                 {item.children?.length ? (
                   <>
-                    <p className="pt-5 text-[11.5px] font-bold uppercase tracking-[0.24em] text-accent">{item.label}</p>
+                    <p className="pt-5 text-[11.5px] font-bold uppercase tracking-[0.24em] text-sand">{item.label}</p>
                     <ul className="pb-3 pt-1">
                       {item.children.map((c) => (
                         <li key={c.href}><Link href={c.href} className="h3 flex items-center justify-between py-2.5">{c.label}<Icon name="arrow" className="h-4 w-4 text-white/50" /></Link></li>

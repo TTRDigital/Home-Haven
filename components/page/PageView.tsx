@@ -54,7 +54,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
   );
 }
 
-/** Full photo banner, edge to edge under the clear header: a short amber rule, the headline, the opening words and two buttons. */
+/** Full photo banner, edge to edge under the clear header: a short red rule, the headline, the opening words and two buttons. */
 function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image: ImgT | null; eyebrow?: string; settings: SiteSettings; tall: boolean }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
@@ -89,7 +89,7 @@ export function Highlights({ items }: { items: string[] }) {
       <ul className="wrap grid grid-cols-2 lg:flex lg:justify-between">
         {items.map((t) => (
           <li key={t} className={`flex items-center gap-3 py-5 font-serif text-[14px] font-semibold tracking-[-0.01em] text-white lg:py-6 lg:text-[15px]`}>
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-night"><Icon name="check" className="h-3 w-3" strokeWidth={2.6} /></span>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3 w-3" strokeWidth={2.6} /></span>
             {t}
           </li>
         ))}
@@ -98,7 +98,7 @@ export function Highlights({ items }: { items: string[] }) {
   );
 }
 
-/** Current offers: one card each, the first in amber, with the quote button. */
+/** Current offers: one card each, the first in red, with the quote button. */
 export function Offers({ items, settings }: { items: { title: string; text: string }[]; settings: SiteSettings }) {
   if (!items.length) return null;
   return (
@@ -108,10 +108,10 @@ export function Offers({ items, settings }: { items: { title: string; text: stri
         <h2 className="h2" data-reveal="">Offers</h2>
         <ul className={`mt-10 grid gap-4 lg:gap-5 ${items.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {items.map((o, i) => (
-            <li key={o.title} className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-[26px] p-8 md:p-11 ${i === 0 ? "bg-accent text-night" : "bg-coal ring-1 ring-white/10"}`} data-reveal="" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-              <p className={`text-[11.5px] font-bold uppercase tracking-[0.24em] ${i === 0 ? "text-night/75" : "text-accent"}`}>{o.title}</p>
+            <li key={o.title} className={`relative flex flex-col justify-between gap-10 overflow-hidden rounded-[26px] p-8 md:p-11 ${i === 0 ? "bg-accent text-onaccent" : "bg-coal ring-1 ring-white/10"}`} data-reveal="" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+              <p className={`text-[11.5px] font-bold uppercase tracking-[0.24em] ${i === 0 ? "text-onaccent/80" : "text-sand"}`}>{o.title}</p>
               <div>
-                <p className={`font-serif text-[clamp(1.5rem,1.2rem+1.3vw,2.3rem)] font-semibold leading-[1.12] tracking-[-0.03em] ${i === 0 ? "text-night" : "text-white"}`}>{o.text}</p>
+                <p className={`font-serif text-[clamp(1.5rem,1.2rem+1.3vw,2.3rem)] font-semibold leading-[1.12] tracking-[-0.03em] ${i === 0 ? "text-onaccent" : "text-white"}`}>{o.text}</p>
                 <QuoteButton formKey={settings.headerCta.formKey} className={`btn mt-8 ${i === 0 ? "!bg-night !text-white !shadow-none" : ""}`}>{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
               </div>
             </li>
@@ -122,7 +122,7 @@ export function Offers({ items, settings }: { items: { title: string; text: stri
   );
 }
 
-/** The service names as giant outlined words moving across an amber band. */
+/** The service names as giant outlined words moving across a red band. */
 export function Giant({ items }: { items: string[] }) {
   const row = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>

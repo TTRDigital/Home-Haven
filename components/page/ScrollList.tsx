@@ -31,7 +31,7 @@ export function StepList({ rows, head }: { rows: Row[]; head: React.ReactNode })
           <div className="sticky top-[6.5rem]">
             <div className="relative isolate flex h-[min(calc(100svh-8.5rem),600px)] flex-col justify-between overflow-hidden rounded-[32px] bg-night p-8 text-white shadow-[0_40px_80px_-40px_rgb(12_16_19/0.7)]" aria-hidden="true">
               <div className="absolute inset-0 -z-10" style={{ background: "radial-gradient(60% 55% at 50% 42%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%)" }} />
-              <p key={`n${active}`} className="fade-up text-[12px] font-bold uppercase tracking-[0.22em] text-accent">{two(active + 1)} / {two(rows.length)}</p>
+              <p key={`n${active}`} className="fade-up text-[12px] font-bold uppercase tracking-[0.22em] text-sand">{two(active + 1)} / {two(rows.length)}</p>
               <div className="flex flex-1 items-center justify-center">
                 <Image src="/images/brand/mark-light.png" alt="" width={397} height={263} unoptimized className="h-auto w-[58%] max-w-[250px] drop-shadow-[0_20px_40px_rgb(0_0_0/0.5)]" />
               </div>
@@ -49,7 +49,7 @@ export function StepList({ rows, head }: { rows: Row[]; head: React.ReactNode })
             const on = i === active;
             return (
               <li key={r.key} data-i={i} ref={(el) => { els.current[i] = el; }} className={`grid grid-cols-[3.25rem_1fr] items-center gap-x-5 rounded-[22px] p-5 transition-[background-color,box-shadow,opacity] duration-500 sm:p-6 ${on ? "bg-white opacity-100 shadow-[0_18px_40px_-26px_rgb(12_16_19/0.45)] ring-1 ring-rule" : "bg-white lg:bg-transparent lg:opacity-55"}`}>
-                <span className={`flex h-[3.25rem] w-[3.25rem] items-center justify-center self-start rounded-full font-serif text-[15px] font-semibold transition-colors duration-500 ${on ? "bg-night text-accent" : "bg-tint text-ink ring-1 ring-rule"}`} aria-hidden="true">{two(i + 1)}</span>
+                <span className={`flex h-[3.25rem] w-[3.25rem] items-center justify-center self-start rounded-full font-serif text-[15px] font-semibold transition-colors duration-500 ${on ? "bg-accent text-onaccent" : "bg-tint text-ink ring-1 ring-rule"}`} aria-hidden="true">{two(i + 1)}</span>
                 <div>
                   {r.title ? <h3 className="h3">{r.title}</h3> : <div className="h3">{r.body}</div>}
                   {r.title && r.body && <div className="mt-2 text-[15px] leading-[1.75] text-body">{r.body}</div>}
@@ -105,7 +105,7 @@ export function Checklist({ rows, head, foot }: { rows: Row[]; head: React.React
             const on = i < done;
             return (
               <li key={it.key} ref={(el) => { els.current[i] = el; }} className={`grid grid-cols-[2.25rem_1fr] items-center gap-x-4 rounded-[18px] px-5 py-5 transition-[background-color,opacity] duration-500 sm:px-6 ${i === done - 1 ? "bg-white/[0.07]" : ""} ${on ? "opacity-100" : "opacity-55"}`}>
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-500 ${on ? "bg-accent text-night" : "ring-[1.5px] ring-white/40"}`} aria-hidden="true">
+                <span className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-500 ${on ? "bg-accent text-onaccent" : "ring-[1.5px] ring-white/40"}`} aria-hidden="true">
                   <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M3 8.5l3 3 7-7" /></svg>
                 </span>
                 <div className="font-serif text-[clamp(1.15rem,1.05rem+0.5vw,1.45rem)] font-semibold leading-tight tracking-[-0.02em] text-white">{it.body}</div>
