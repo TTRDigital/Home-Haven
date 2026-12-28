@@ -7,6 +7,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { getSettings } from "@/lib/content";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
+import { EARLY_FORM_SCRIPT } from "@/lib/early-form";
 import { v3href } from "@/components/v3/V3PageView";
 import type { NavItem } from "@/lib/types";
 
@@ -21,6 +22,7 @@ export default async function V3Layout({ children }: { children: React.ReactNode
     <div className={`v3 ${serif.variable}`}>
       <QuoteProvider forms={settings.forms} heading={settings.popupHeading} phone={settings.phone}>
         <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_FORM_SCRIPT }} />
         <V3Header settings={settings} />
         <main id="main">{children}</main>
         <V3Footer settings={settings} />

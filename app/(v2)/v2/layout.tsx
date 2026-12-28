@@ -6,6 +6,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { getSettings } from "@/lib/content";
 import { EARLY_QUOTE_SCRIPT } from "@/lib/early-quote";
+import { EARLY_FORM_SCRIPT } from "@/lib/early-form";
 import { v2href } from "@/components/v2/V2PageView";
 import type { NavItem } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export default async function V2Layout({ children }: { children: React.ReactNode
     <div className="v2">
       <QuoteProvider forms={settings.forms} heading={settings.popupHeading} phone={settings.phone}>
         <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_FORM_SCRIPT }} />
         <Header settings={settings} home="/v2" />
         <main id="main">{children}</main>
         <Footer settings={settings} />
