@@ -6,6 +6,7 @@
  *  - "across Connecticut" becomes the area the client covers;
  *  - the reasons list gains the client's line about who answers the phone;
  *  - the site is roofing only: Siding, Windows, Decks and Baths and Showers are no longer pages;
+ *  - one page for each roofing service the client listed (ROOF_SERVICES), in a Services menu;
  *  - one roofing page per town in the area (content/updates.ts TOWNS).
  */
 import type { Atom, Page, Section } from "@/lib/types";
@@ -14,6 +15,12 @@ export const AREA = "New Haven County and the Central Shoreline";
 /** Towns with their own roofing page. Edit this list to add or remove a town page. */
 export const TOWNS = ["Hamden", "New Haven", "North Haven", "East Haven", "West Haven", "Branford", "North Branford", "Guilford", "Madison", "Wallingford"];
 export const townPath = (town: string) => `/roofing-${town.toLowerCase().replace(/\s+/g, "-")}-ct`;
+/** The roofing services the client listed on the onboarding form, each with its own page (in menu order). */
+export const ROOF_SERVICES = [
+  { label: "Asphalt Shingles", path: "/asphalt-shingles", h1: "Asphalt Shingle Roofing", lead: "Asphalt shingles are the most common roof on homes in Connecticut, and they are the roof we install most.", list: ["Asphalt Shingles", "Architectural Shingles", "Impact-Resistant Roofing Options"] },
+  { label: "Cedar Shingles", path: "/cedar-shingles", h1: "Cedar Shingle Roofing", lead: "We install and replace cedar shingle roofs for homeowners who want the look of natural wood.", list: [] as string[] },
+  { label: "Flat Roofing", path: "/flat-roofing", h1: "Flat Roofing", lead: "We install and replace flat roofs, including the low-slope sections over porches, additions and garages.", list: [] as string[] },
+];
 export const REMOVED = ["/baths-and-showers", "/siding", "/new-page-1", "/decks"];
 
 let n = 0;
@@ -77,10 +84,41 @@ function townPage(town: string, roof: Page): Page {
   } as unknown as Page;
 }
 
+/** One page for a roofing service, built only from facts the client has confirmed. */
+function servicePage(sv: (typeof ROOF_SERVICES)[number], roof: Page): Page {
+  const slug = sv.path.slice(1);
+  const pick = (re: RegExp) => roof.sections.find((s) => re.test(headingOf(s)));
+  const process = roof.sections.find((s) => s.atoms.filter((a) => a._type === "box").length >= 2);
+  const cta = roof.sections.find((s) => s.atoms.some((a) => a._type === "form"));
+  const rekey = (s: Section): Section => JSON.parse(JSON.stringify(s).replace(/"_key":"([^"]+)"/g, (_m, k) => `"_key":"${k}-${slug}"`));
+  const title = `${sv.h1} | Home Haven Roofing and Restoration`;
+  const description = `${sv.h1} in ${AREA} by Home Haven Roofing and Restoration: GAF certified, family-owned and operated. Free estimates and financing available.`;
+  const why = pick(/^why choose/i);
+  return {
+    _id: `page-service-${slug}`,
+    kind: "page",
+    title: sv.label,
+    path: sv.path,
+    seo: { title, description, canonical: `https://www.homehavenct.com${sv.path}`, ogTitle: title, ogDescription: description, ogType: "website" },
+    heroImage: roof.heroImage,
+    sections: [
+      section([
+        hdg(1, sv.h1),
+        rt(sv.lead),
+        rt({ strong: "Home Haven Roofing and Restoration" }, ` is a family-owned company serving ${AREA}. ${GAF} Estimates are free and financing is available.`),
+      ]),
+      ...(sv.list.length ? [section([hdg(2, `${sv.label} We Install`), list(sv.list)])] : []),
+      ...(process ? [rekey(process)] : []),
+      ...(why ? [rekey(why)] : []),
+      ...(cta ? [rekey(cta)] : []),
+    ],
+  } as unknown as Page;
+}
+
 /** The live site's pages with the changes above applied. */
 export function withUpdates(pages: Page[]): Page[] {
   const kept = pages.filter((p) => !REMOVED.includes(p.path)).map((p) => replaceText(p, /homeowners across Connecticut/g, `homeowners across ${AREA}`) as Page);
   const out = kept.map((p) => (p.path === "/new-page" ? roofPage(p) : p));
   const roof = out.find((p) => p.path === "/new-page");
-  return roof ? [...out, ...TOWNS.map((t) => townPage(t, roof))] : out;
+  return roof ? [...out, ...ROOF_SERVICES.map((sv) => servicePage(sv, roof)), ...TOWNS.map((t) => townPage(t, roof))] : out;
 }

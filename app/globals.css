@@ -164,3 +164,6 @@ details > summary::-webkit-details-marker { display: none; }
 .v3 .btn-ghost:hover { border-color: var(--color-ink); background: #fff; }
 .v3 .v3-red strong, .v3 .v3-red p { color: #fff; }
 .v3 .v3-red li { color: var(--color-ink); }
+.v3 .v3-red li { color: #fff; }
+.v3 .v3-red li.bg-white { color: var(--color-ink); }
+.v3 .v3-lead strong { color: var(--color-accent); font-weight: 600; }
