@@ -153,8 +153,8 @@ details > summary::-webkit-details-marker { display: none; }
 .v3-kind-photo { opacity: 0; transform: scale(1.06); transition: opacity 0.6s, transform 1.2s; }
 .v3-kind-photo:first-child { opacity: 1; transform: none; }
 .v3-kinds:has(li:nth-child(1):hover) .v3-kind-photo:nth-child(1), .v3-kinds:has(li:nth-child(2):hover) .v3-kind-photo:nth-child(2), .v3-kinds:has(li:nth-child(3):hover) .v3-kind-photo:nth-child(3), .v3-kinds:has(li:nth-child(4):hover) .v3-kind-photo:nth-child(4), .v3-kinds:has(li:nth-child(5):hover) .v3-kind-photo:nth-child(5) { opacity: 1; transform: none; z-index: 1; }
-.v3 .section { padding-block: 64px; }
-@media (min-width: 1024px) { .v3 .section { padding-block: 104px; } }
+.v3 .section { padding-block: 44px; }
+@media (min-width: 1024px) { .v3 .section { padding-block: 68px; } }
 .v3 .eyebrow { font-size: 12px; letter-spacing: 0.16em; color: var(--color-accent); }
 .v3 .eyebrow::before { display: none; }
 .v3 .btn { font-family: var(--font-sans); border-radius: 10px; text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; box-shadow: none; }

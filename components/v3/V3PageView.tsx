@@ -65,8 +65,8 @@ function Hero({ lead, image, label, settings, home, offer }: { lead: Atom[]; ima
   return (
     <section className="relative overflow-hidden border-b border-rule">
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-accent/[0.07] blur-3xl" />
-      <div className={`relative grid items-stretch lg:grid-cols-2 ${home ? "lg:min-h-[calc(100svh-76px-84px)]" : ""}`}>
-        <div className={`rise flex flex-col justify-center px-5 py-12 md:px-10 lg:ml-auto lg:w-full lg:max-w-[640px] lg:pr-16 ${home ? "lg:py-20" : "lg:py-20"}`}>
+      <div className={`relative grid items-stretch lg:grid-cols-2 ${home ? "lg:min-h-[600px]" : ""}`}>
+        <div className={`rise flex flex-col justify-center px-5 py-10 md:px-10 lg:ml-auto lg:w-full lg:max-w-[640px] lg:py-16 lg:pr-16`}>
           {label && <p className="eyebrow">{label}</p>}
           {h && <h1 className={`h1 mt-5 ${home ? "" : "!text-[clamp(2.4rem,1.5rem+3vw,4.2rem)]"}`}><Accent text={h.text} /></h1>}
           {text && <div className="lede mt-6 max-w-[34rem]"><RichText value={text.body} /></div>}
@@ -127,7 +127,7 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
     return (
       <section className="section">
         <div className="wrap">
-          <div className="v3-red relative overflow-hidden rounded-[28px] bg-accent px-6 py-12 text-white md:px-14 md:py-20" data-reveal="">
+          <div className="v3-red relative overflow-hidden rounded-[28px] bg-accent px-6 py-10 text-white md:px-14 md:py-14" data-reveal="">
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-white/10" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-40 h-[320px] w-[320px] rounded-full bg-night/10" />
             <div className="relative grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
@@ -173,7 +173,7 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
             <div>{h && <Heading atom={h} />}</div>
             <Texts atoms={s.atoms} settings={settings} className="lede" />
           </div>
-          <ol className={`mt-12 grid gap-5 sm:grid-cols-2 ${boxes.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+          <ol className={`mt-9 grid gap-5 sm:grid-cols-2 ${boxes.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             {boxes.map((b, i) => (
               <li key={b._key} className="group relative overflow-hidden rounded-[20px] border border-rule bg-white p-7 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_40px_70px_-40px_rgb(12_16_19/0.45)]" data-reveal="" style={delay(i * 70)}>
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
@@ -237,7 +237,7 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
     return (
       <section id="form" className="section">
         <div className="wrap">
-          <div className="on-dark relative isolate overflow-hidden rounded-[28px] bg-night px-6 py-12 md:px-14 md:py-20">
+          <div className="on-dark relative isolate overflow-hidden rounded-[28px] bg-night px-6 py-10 md:px-14 md:py-14">
             {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="100vw" className="-z-20 object-cover" />}
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/88" />
             <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
@@ -300,7 +300,7 @@ function Kinds({ label, items }: { label: string; items: { href: string; title: 
 
 function Offers({ items, settings }: { items: { title: string; text: string }[]; settings: SiteSettings }) {
   return (
-    <section className="pb-[64px] lg:pb-[104px]">
+    <section className="pb-[44px] lg:pb-[68px]">
       <ul className={`wrap grid gap-5 ${items.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {items.map((o, i) => (
           <li key={o.title} className={`flex flex-col items-start rounded-[24px] p-8 transition-transform duration-500 hover:-translate-y-1.5 md:p-11 ${i === 0 ? "v3-red bg-accent text-white" : "border border-rule bg-white"}`} data-reveal="" style={delay(i * 70)}>
