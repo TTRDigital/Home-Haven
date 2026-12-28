@@ -14,7 +14,6 @@ export function V3Header({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => { const t = setTimeout(() => setOpen(false), 0); return () => clearTimeout(t); }, [pathname]);
-  const links = settings.headerNav.flatMap((n) => (n.children?.length ? n.children : [n]));
   const link = "text-[15px] font-medium text-body transition-colors hover:text-ink aria-[current=page]:text-ink";
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-white/90 backdrop-blur-md print:static">
@@ -24,7 +23,20 @@ export function V3Header({ settings }: { settings: SiteSettings }) {
           <Image src="/images/brand/wordmark-dark.png" alt="" width={560} height={62} className="h-[13px] w-auto" priority />
         </Link>
         <nav aria-label="Main" className="ml-auto hidden items-center gap-8 lg:flex">
-          {links.map((n) => <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined} className={link}>{n.label}</Link>)}
+          {settings.headerNav.map((n) =>
+            n.children?.length ? (
+              <div key={n.label} className="group relative">
+                <Link href={n.href} aria-haspopup="true" className={`${link} inline-flex items-center gap-1.5 py-6`}>{n.label}<svg viewBox="0 0 12 12" className="h-2.5 w-2.5 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg></Link>
+                <ul className="invisible absolute left-1/2 top-full w-[260px] -translate-x-1/2 translate-y-2 rounded-[16px] border border-rule bg-white p-2 opacity-0 shadow-[0_30px_60px_-30px_rgb(12_16_19/0.45)] transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  {n.children.map((c) => (
+                    <li key={c.href}><Link href={c.href} aria-current={pathname === c.href ? "page" : undefined} className="flex items-center justify-between rounded-[10px] px-4 py-3 text-[15px] font-medium text-ink transition-colors hover:bg-paper hover:text-accent aria-[current=page]:text-accent">{c.label}<Icon name="arrow" className="h-4 w-4 text-soft" /></Link></li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined} className={link}>{n.label}</Link>
+            ),
+          )}
         </nav>
         <a href={telHref(settings.phoneE164)} className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-ink md:flex lg:ml-0">
           <Icon name="phone" className="h-4 w-4 text-accent" />{settings.phone}
@@ -37,7 +49,12 @@ export function V3Header({ settings }: { settings: SiteSettings }) {
       {open && (
         <nav aria-label="Main" className="border-t border-rule bg-white lg:hidden">
           <ul className="wrap grid py-3">
-            {links.map((n) => <li key={n.href}><Link href={n.href} className="block border-b border-rule py-4 font-serif text-[1.3rem] text-ink last:border-0">{n.label}</Link></li>)}
+            {settings.headerNav.map((n) => (
+              <li key={n.label} className="border-b border-rule last:border-0">
+                <Link href={n.href} className="block py-4 font-serif text-[1.3rem] text-ink">{n.label}</Link>
+                {!!n.children?.length && <ul className="grid gap-1 pb-4 pl-4">{n.children.map((c) => <li key={c.href}><Link href={c.href} className="block py-1.5 text-[15.5px] text-body">{c.label}</Link></li>)}</ul>}
+              </li>
+            ))}
           </ul>
         </nav>
       )}

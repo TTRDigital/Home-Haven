@@ -5,11 +5,13 @@
  */
 import { legacyPages } from "./legacy/site.data.ts";
 import { QUOTE_FORM } from "../lib/forms.ts";
-import { TOWNS, townPath, withUpdates } from "./updates.ts";
+import { ROOF_SERVICES, TOWNS, townPath, withUpdates } from "./updates.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
 /** Service pages, in menu order (schema services, the home page's service list). */
-export const servicePaths = ["/new-page"];
+export const servicePaths = ["/new-page", ...ROOF_SERVICES.map((s) => s.path)];
+
+const services = [{ label: "Roof Replacements", href: "/new-page" }, ...ROOF_SERVICES.map((s) => ({ label: s.label, href: s.path }))];
 
 export const fallbackPages = withUpdates(legacyPages as unknown as Page[]);
 
@@ -41,7 +43,7 @@ export const fallbackSettings: SiteSettings = {
   headerNav: [
     { label: "Home", href: "/" },
     { label: "About Us", href: "/about" },
-    { label: "Services", href: "/new-page" },
+    { label: "Services", href: "/new-page", children: services },
     { label: "FAQ", href: "/faq-1" },
   ],
   headerCta: { label: "Get Free Quote", formKey: QUOTE_FORM.formKey },

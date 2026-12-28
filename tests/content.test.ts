@@ -1,5 +1,5 @@
 import test from "node:test";
-import { TOWNS, townPath } from "../content/updates.ts";
+import { ROOF_SERVICES, TOWNS, townPath } from "../content/updates.ts";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
@@ -14,7 +14,8 @@ test("every live address exists, lowercase with no trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/, p);
   // plus one roofing page per town
-  assert.equal(paths.size, REQUIRED.length + TOWNS.length);
+  assert.equal(paths.size, REQUIRED.length + TOWNS.length + ROOF_SERVICES.length);
+  for (const s of ROOF_SERVICES) assert.ok(paths.has(s.path), `missing ${s.path}`);
   for (const t of TOWNS) assert.ok(paths.has(townPath(t)), `missing ${t}`);
 });
 

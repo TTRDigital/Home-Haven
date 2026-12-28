@@ -41,7 +41,7 @@ export async function V3PageView({ page, settings }: { page: Page; settings: Sit
   const why = home ? await homeWhy() : undefined;
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
   const cut = closing < 0 ? sections.length : closing;
-  const label = settings.headerNav.find((n) => n.href === page.path)?.label || page.title;
+  const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
   const offers = home ? settings.offers || [] : page.path === "/new-page" ? (settings.offers || []).slice(0, 1) : [];
 
   return (
@@ -268,7 +268,40 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
       </section>
     );
   }
+  if (!heading(s)) return <Statement s={s} ctx={ctx} />;
   return <Rows s={s} ctx={ctx} />;
+}
+
+/**
+ * A run of paragraphs with no heading of its own (the About page's second part): a red panel with
+ * the company's line and its confirmed facts on the left, the words on the right with the first
+ * paragraph set large.
+ */
+function Statement({ s, ctx }: { s: Section; ctx: Ctx }) {
+  const { settings } = ctx;
+  const [first, ...more] = s.atoms.filter(is("rt"));
+  const others = s.atoms.filter((a) => a._type === "btn" || more.some((m) => m._key === a._key));
+  const facts = settings.highlights || [];
+  return (
+    <section className="section">
+      <div className="wrap grid items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+        <div className="v3-red relative overflow-hidden rounded-[28px] bg-accent p-8 text-white md:p-11" data-reveal="">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-white/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-[280px] w-[280px] rounded-full bg-night/10" />
+          <div className="relative flex h-full flex-col justify-between gap-10">
+            {settings.tagline && <p className="font-serif text-[clamp(1.9rem,1.4rem+1.8vw,2.9rem)] italic leading-[1.1] text-white">{settings.tagline}</p>}
+            <ul className="grid gap-3">
+              {facts.map((f) => <li key={f} className="flex items-center gap-3 border-t border-white/25 pt-3 text-[15.5px] font-semibold text-white"><span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-accent"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></span>{f}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div className="rounded-[28px] bg-paper p-8 md:p-11" data-reveal="" style={delay(80)}>
+          {first && <div className="v3-lead font-serif text-[clamp(1.3rem,1.1rem+0.8vw,1.75rem)] leading-[1.4] text-ink"><RichText value={first.body} /></div>}
+          <Texts atoms={others} settings={settings} className="mt-6 text-[16.5px] leading-[1.8]" />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 /** The kinds of roof installed: big serif rows, and the photo beside them changes with the row you point at. */
