@@ -138,9 +138,21 @@ details > summary::-webkit-details-marker { display: none; }
 /* ---- Third version (/v3): light and quiet. White pages, serif headings, thin rules, square-ish buttons. ---- */
 .v3 { --font-serif: var(--font-v3), Georgia, serif; --color-paper: #f6f5f2; --color-tint: #eeece7; --color-rule: #e3e0d9; --color-ink: #14181c; --color-body: #50575d; background: #fff; }
 .v3 .h1, .v3 .h2, .v3 .h3 { font-weight: 500; letter-spacing: -0.02em; }
-.v3 .h1 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.7rem); line-height: 1.04; }
+.v3 .h1 { font-size: clamp(2.8rem, 1.6rem + 4.4vw, 5.6rem); line-height: 1.02; }
 .v3 .h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem); line-height: 1.1; }
-.v3 .h1 em, .v3 .h2 em { background: none; padding: 0; margin: 0; }
+.v3 .h1 em, .v3 .h2 em { background: none; padding: 0; margin: 0; font-style: italic; color: var(--color-accent); }
+.v3 .v3-red .h2, .v3 .v3-red .h2 em, .v3 .v3-red .eyebrow { color: #fff; }
+.v3 .on-dark .h2 em { color: var(--color-sand); }
+.v3 .btn-white { background: #fff; color: var(--color-ink); }
+/* The moving band: outlined serif words on white between two thin rules */
+.v3 .v3-band > div { background: #fff; border-bottom: 1px solid var(--color-rule); }
+.v3 .giant { font-weight: 500; font-style: italic; letter-spacing: -0.03em; font-size: clamp(2.6rem, 1.6rem + 5vw, 6rem); -webkit-text-stroke: 1px var(--color-ink); }
+.v3 .giant:hover { color: var(--color-accent); -webkit-text-stroke-color: var(--color-accent); }
+.v3 .v3-band li > span:last-child { background: var(--color-accent); }
+/* Kinds of roof: the photo for the row under the pointer fades in (the first shows by default) */
+.v3-kind-photo { opacity: 0; transform: scale(1.06); transition: opacity 0.6s, transform 1.2s; }
+.v3-kind-photo:first-child { opacity: 1; transform: none; }
+.v3-kinds:has(li:nth-child(1):hover) .v3-kind-photo:nth-child(1), .v3-kinds:has(li:nth-child(2):hover) .v3-kind-photo:nth-child(2), .v3-kinds:has(li:nth-child(3):hover) .v3-kind-photo:nth-child(3), .v3-kinds:has(li:nth-child(4):hover) .v3-kind-photo:nth-child(4), .v3-kinds:has(li:nth-child(5):hover) .v3-kind-photo:nth-child(5) { opacity: 1; transform: none; z-index: 1; }
 .v3 .section { padding-block: 64px; }
 @media (min-width: 1024px) { .v3 .section { padding-block: 104px; } }
 .v3 .eyebrow { font-size: 12px; letter-spacing: 0.16em; color: var(--color-accent); }
@@ -150,3 +162,5 @@ details > summary::-webkit-details-marker { display: none; }
 .v3 .btn-sm { font-size: 14px; }
 .v3 .btn-ghost { color: var(--color-ink); border-color: var(--color-rule); background: #fff; }
 .v3 .btn-ghost:hover { border-color: var(--color-ink); background: #fff; }
+.v3 .v3-red strong, .v3 .v3-red p { color: #fff; }
+.v3 .v3-red li { color: var(--color-ink); }
