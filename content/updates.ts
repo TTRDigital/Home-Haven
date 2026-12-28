@@ -33,7 +33,7 @@ const replaceText = (v: unknown, from: RegExp, to: string): unknown =>
   typeof v === "string" ? v.replace(from, to) : Array.isArray(v) ? v.map((x) => replaceText(x, from, to)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "_key" || k === "href" || k === "src" ? x : replaceText(x, from, to)])) : v;
 
 const WHO_ANSWERS = "You speak to a member of our family, not a call center";
-const GAF = "We are GAF certified, so we mostly use GAF shingles and accessories.";
+export const GAF = "We are GAF certified, so we mostly use GAF shingles and accessories.";
 
 function roofPage(p: Page): Page {
   return {
