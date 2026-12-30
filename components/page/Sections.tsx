@@ -248,8 +248,8 @@ function Contact({ s }: { s: Section }) {
   const img = s.atoms.find(is("img"));
   return (
     <section className="section bg-paper">
-      <div className="wrap grid items-stretch gap-4 lg:grid-cols-2 lg:gap-5">
-        <ul className="grid gap-4 lg:gap-5">
+      <div className={`wrap grid items-stretch gap-4 lg:gap-5 ${img ? "lg:grid-cols-2" : ""}`}>
+        <ul className={`grid gap-4 lg:gap-5 ${img ? "" : "lg:grid-cols-2"}`}>
           {boxes.map((b, i) => (
             <li key={b._key} data-reveal="" style={delay(i * 70)}>
               <a href={b.href} className={`group flex h-full min-h-[200px] flex-col justify-between rounded-[26px] p-8 transition-transform duration-500 ease-out hover:-translate-y-1.5 md:p-11 ${i % 2 ? "bg-white ring-1 ring-rule" : "on-dark bg-night"}`}>

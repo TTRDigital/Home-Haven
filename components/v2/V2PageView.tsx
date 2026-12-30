@@ -50,7 +50,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
   return (
     <div className="v2">
       <Hero lead={lead} image={photo} label={home ? settings.tagline || "" : label} settings={settings} facts={facts} badge={badge} />
-      {badge && (home || page.path === "/new-page") && <Certified title={badge} text={GAF} settings={settings} />}
+      {badge && (home || /^\/(new-page$|roof-repairs$|roofing-)/.test(page.path)) && <Certified title={badge} text={GAF} settings={settings} />}
       {sections.slice(0, cut).map(view)}
       {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
       {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
@@ -119,13 +119,13 @@ export function Certified({ title, text, settings }: { title: string; text: stri
 }
 
 /** A few questions from the FAQ page, with a link to the rest (the FAQ page's own words). */
-export function FaqTeaser({ faq, title }: { faq: FaqAtom; title: string }) {
+export function FaqTeaser({ faq, title, href = v2href("/faq-1") }: { faq: FaqAtom; title: string; href?: string }) {
   return (
     <section className="section bg-tint">
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div>
           <h2 className="h2" data-reveal=""><Accent text={title} /></h2>
-          <Link href={v2href("/faq-1")} className="btn group mt-9">FAQ<Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+          <Link href={href} className="btn group mt-9">FAQ<Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
         </div>
         <div className="grid gap-3">
           {faq.items.slice(0, 4).map((it, i) => (

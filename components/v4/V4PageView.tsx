@@ -47,7 +47,7 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
   const view = (s: Section) => <SectionView key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
   const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
   const badge = (settings.highlights || []).find((t) => /gaf/i.test(t));
-  const roofing = /^\/(new-page|roof-repairs|roofing-)/.test(page.path);
+  const roofing = /^\/(new-page$|roof-repairs$|roofing-)/.test(page.path);
   const grid = home || page.path === "/about";
   const here = v4href(page.path);
 
@@ -62,8 +62,8 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
       {!grid && <ServiceGrid label={services.label} cards={services.cards.filter((c) => c.href !== here)} compact />}
       {home && <Gallery images={galleryPhotos()} />}
-      {home && <Area settings={settings} />}
-      {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
+      {(home || page.path === "/contact-5") && <Area settings={settings} />}
+      {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v4href("/faq-1")} />}
       {sections.slice(cut).map(view)}
     </div>
   );

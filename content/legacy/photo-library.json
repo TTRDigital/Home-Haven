@@ -79,5 +79,25 @@
    "map"
   ],
   "placeholder": false
+ },
+ {
+  "src": "/images/site/roof-repair.webp",
+  "alt": "Roofer nailing a new asphalt shingle into place on a roof",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "repair"
+  ],
+  "placeholder": true
+ },
+ {
+  "src": "/images/site/kitchen.webp",
+  "alt": "Bright remodeled kitchen with white cabinets and an island",
+  "width": 1536,
+  "height": 1024,
+  "tags": [
+   "kitchen"
+  ],
+  "placeholder": true
  }
 ]

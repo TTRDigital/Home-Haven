@@ -20,6 +20,8 @@ const RULES: [RegExp, string][] = [
   [/\bwindows?\b/i, "windows"],
   [/\bdecks?\b|decking/i, "deck"],
   [/\bbaths?\b|bathrooms?|showers?/i, "bath"],
+  [/\bgutters?\b/i, "gutters"],
+  [/\bkitchens?\b/i, "kitchen"],
 ];
 /** Headings about a step or a quality, not a thing you can picture. */
 const ABSTRACT = /process|estimate|quote|why|choose|faq|question|contact|benefit/i;

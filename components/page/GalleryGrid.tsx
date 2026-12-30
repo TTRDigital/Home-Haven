@@ -37,7 +37,7 @@ export function GalleryGrid({ images, head }: { images: ImgT[]; head: React.Reac
           </span>
         </span>
       </button>
-      <ul className="mt-3 grid grid-cols-6 gap-2 md:mt-[18px] md:gap-[18px]">
+      <ul className="mt-3 grid gap-2 md:mt-[18px] md:gap-[18px]" style={{ gridTemplateColumns: `repeat(${Math.max(images.length, 4)}, minmax(0, 1fr))` }}>
         {images.map((im, i) => (
           <li key={im.src}>
             <button type="button" onClick={() => setActive(i)} aria-label={im.alt} aria-current={i === active} className={`frame relative block aspect-square w-full !rounded-[14px] transition-opacity duration-300 md:aspect-[4/3] md:!rounded-[20px] ${i === active ? "opacity-100 ring-2 ring-ink ring-offset-2 ring-offset-white" : "opacity-60 hover:opacity-100"}`}>

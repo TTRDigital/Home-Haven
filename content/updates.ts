@@ -8,6 +8,7 @@
  *  - the roof page says the company is GAF certified;
  *  - "across Connecticut" becomes the area the client covers;
  *  - the reasons list gains the client's line about who answers the phone;
+ *  - the contact page no longer shows the "State of Connecticut" map;
  *  - one roofing page per town in the area (TOWNS).
  */
 import type { Atom, Page, Section } from "@/lib/types";
@@ -18,9 +19,9 @@ export const TOWNS = ["Hamden", "New Haven", "North Haven", "East Haven", "West 
 export const townPath = (town: string) => `/roofing-${town.toLowerCase().replace(/\s+/g, "-")}-ct`;
 /** Services the client named that the live site has no page for. `roof` pages reuse the roof page's sections. */
 export const NEW_SERVICES = [
-  { label: "Roof Repairs", path: "/roof-repairs", h1: "Roof Repairs", roof: true, lead: "We repair roofs for homeowners across New Haven County and the Central Shoreline, including leaks and storm damage. Our team can perform a professional inspection to determine whether a repair or full replacement is the best option." },
-  { label: "Gutters", path: "/gutters", h1: "Gutter Installation", roof: false, lead: "We install and replace gutters, on their own or as part of a new roof or siding project." },
-  { label: "Kitchens", path: "/kitchens", h1: "Kitchen Remodeling", roof: false, lead: "We remodel kitchens as part of our interior remodeling and restoration work." },
+  { label: "Roof Repairs", path: "/roof-repairs", h1: "Roof Repairs", roof: true, photo: { src: "/images/site/roof-repair.webp", alt: "Roofer nailing a new asphalt shingle into place on a roof", width: 1536, height: 1024 }, lead: "We repair roofs for homeowners across New Haven County and the Central Shoreline, including leaks and storm damage. Our team can perform a professional inspection to determine whether a repair or full replacement is the best option." },
+  { label: "Gutters", path: "/gutters", h1: "Gutter Installation", roof: false, photo: undefined, lead: "We install and replace gutters, on their own or as part of a new roof or siding project." },
+  { label: "Kitchens", path: "/kitchens", h1: "Kitchen Remodeling", roof: false, photo: { src: "/images/site/kitchen.webp", alt: "Bright remodeled kitchen with white cabinets and an island", width: 1536, height: 1024 }, lead: "We remodel kitchens as part of our interior remodeling and restoration work." },
 ];
 export const REMOVED: string[] = [];
 
@@ -100,7 +101,7 @@ function servicePage(sv: (typeof NEW_SERVICES)[number], roof: Page, home?: Page)
     title: sv.label,
     path: sv.path,
     seo: { title, description, canonical: `https://www.homehavenct.com${sv.path}`, ogTitle: title, ogDescription: description, ogType: "website" },
-    heroImage: sv.roof ? roof.heroImage : undefined,
+    heroImage: sv.photo,
     sections: [
       section([
         hdg(1, sv.h1),
@@ -115,7 +116,13 @@ function servicePage(sv: (typeof NEW_SERVICES)[number], roof: Page, home?: Page)
 
 /** The live site's pages with the changes above applied. */
 export function withUpdates(pages: Page[]): Page[] {
-  const kept = pages.filter((p) => !REMOVED.includes(p.path)).map((p) => replaceText(p, /homeowners across Connecticut/g, `homeowners across ${AREA}`) as Page);
+  const kept = pages
+    .filter((p) => !REMOVED.includes(p.path))
+    .map((p) => replaceText(p, /homeowners across Connecticut/g, `homeowners across ${AREA}`) as Page)
+    // A stray space in a live heading ("T ransform")
+    .map((p) => replaceText(p, /\bT ransform\b/g, "Transform") as Page)
+    // The contact page's map picture reads "Proudly Serving The State of Connecticut": the client covers the area above, so it is left out
+    .map((p) => (p.path === "/contact-5" ? { ...p, sections: p.sections.map((s) => ({ ...s, atoms: s.atoms.filter((a) => !(a._type === "img" && /connecticut-map/.test(a.image.src))) })) } : p));
   const out = kept.map((p) => (p.path === "/new-page" ? roofPage(p) : p));
   const roof = out.find((p) => p.path === "/new-page");
   const home = out.find((p) => p.path === "/");

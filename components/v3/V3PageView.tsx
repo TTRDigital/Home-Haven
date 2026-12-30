@@ -214,7 +214,7 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
     const img = s.atoms.find(is("img"));
     return (
       <section className="section">
-        <div className="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className={`wrap grid items-center gap-10 lg:gap-16 ${img ? "lg:grid-cols-2" : "max-w-[900px]"}`}>
           <ul className="border-t border-rule">
             {boxes.map((b) => (
               <li key={b._key} className="border-b border-rule">
