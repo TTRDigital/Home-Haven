@@ -231,19 +231,19 @@ const TRUST_SLOTS = [
 function Trusted({ settings }: { settings: SiteSettings }) {
   const facts = (settings.highlights || []).filter((t) => /gaf|bbb/i.test(t)).map((t) => ({ name: t.split(" ")[0], line: "", strong: t, pending: false, badge: true }));
   const real = (settings.trust || []).map((t) => ({ ...t, pending: false }));
-  const items: { name: string; line: string; strong: string; pending: boolean; badge?: boolean }[] = [...(real.length ? real : TRUST_SLOTS), ...facts];
+  const items: { name: string; line: string; strong: string; pending: boolean; badge?: boolean; href?: string }[] = [...(real.length ? real : TRUST_SLOTS), ...facts];
   if (!items.length) return null;
   return (
     <section className="bg-paper py-12 lg:py-16">
       <div className="wrap">
         <h2 className="text-center font-serif text-[1.35rem] font-semibold tracking-[-0.02em] text-ink lg:text-[1.6rem]">Trusted by {settings.areaServed[0]} Homeowners</h2>
-        <ul className="mt-7 grid grid-cols-2 gap-y-7 lg:mt-9 lg:grid-cols-4">
+        <ul className={`mx-auto mt-7 grid gap-y-7 lg:mt-9 ${items.length === 3 ? "max-w-[900px] grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
           {items.map((t, i) => (
-            <li key={t.name} className={`flex flex-col items-center px-3 text-center lg:border-l lg:border-rule lg:px-6 lg:first:border-l-0 ${i % 2 ? "max-lg:border-l max-lg:border-rule" : ""}`}>
+            <li key={t.name} className={`flex flex-col items-center px-3 text-center lg:border-l lg:border-rule lg:px-6 lg:first:border-l-0 ${items.length === 3 ? (i ? "border-l border-rule" : "") : i % 2 ? "max-lg:border-l max-lg:border-rule" : ""}`}>
               <p className={`font-serif text-[1.7rem] font-bold leading-none tracking-[-0.03em] lg:text-[2.1rem] ${t.pending ? "text-soft" : "text-ink"}`}>{t.name}</p>
               {t.badge ? <p aria-hidden="true" className="mt-2 grid h-6 w-6 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></p> : <p aria-hidden="true" className={`mt-2 flex gap-0.5 ${t.pending ? "text-rule" : "text-accent"}`}>{[0, 1, 2, 3, 4].map((k) => <svg key={k} viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>)}</p>}
               {t.line ? <p className={`mt-3 text-[14px] leading-snug ${t.pending ? "italic text-soft" : "text-body"}`}>{t.line}</p> : <span className="mt-3 block" />}
-              <p className="text-[14.5px] font-bold leading-snug text-ink">{t.strong}</p>
+              <p className="text-[14.5px] font-bold leading-snug text-ink">{t.href ? <a href={t.href} target="_blank" rel="noopener noreferrer" className="underline decoration-accent underline-offset-4">{t.strong}</a> : t.strong}</p>
             </li>
           ))}
         </ul>
