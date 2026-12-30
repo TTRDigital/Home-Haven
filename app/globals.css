@@ -34,7 +34,7 @@ body { background: var(--color-night); color: var(--color-body); font-family: va
   .wrap { margin-inline: auto; width: 100%; max-width: 1280px; padding-inline: 20px; }
   @media (min-width: 768px) { .wrap { padding-inline: 40px; } }
 
-  .section { padding-block: 84px; }
+  .section { padding-block: 60px; }
   @media (min-width: 1024px) { .section { padding-block: 128px; } }
 
   .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: var(--color-ink); }

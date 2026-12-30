@@ -80,7 +80,7 @@ function Hero({ lead, image, label, names, settings, home }: { lead: Atom[]; ima
   const form = settings.forms.find((f) => f.formKey === "quick") || settings.forms[0];
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night">
-      {image && <Img image={image} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover" />}
+      {image && <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 100vw" className="hero-zoom -z-20 object-cover" />}
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(100deg, rgba(7,17,31,.94) 0%, rgba(7,17,31,.78) 45%, rgba(7,17,31,.5) 100%)" }} />
       <div className={`wrap grid items-center gap-10 pt-32 lg:gap-16 lg:pt-40 ${home ? "pb-12 lg:grid-cols-[minmax(0,1fr)_470px] lg:pb-16 lg:pt-32" : "pb-16 lg:pb-24"}`}>
         <div className="max-w-[760px]">
@@ -118,18 +118,18 @@ function ServiceGrid({ label, cards, compact }: { label: string; cards: Card[]; 
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">{label}</h2>
-        <ul className={`mt-10 grid gap-4 sm:grid-cols-2 lg:gap-5 ${compact ? "lg:grid-cols-4" : "lg:auto-rows-[230px] lg:grid-cols-4"}`}>
+        <ul className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-10 lg:gap-5 ${compact ? "lg:grid-cols-4" : "lg:auto-rows-[230px] lg:grid-cols-4"}`}>
           {cards.map((c, i) => {
             const big = !compact && i === 0;
             const wide = !compact && i === cards.length - 1 && cards.length % 4 === 0;
             return (
-              <li key={c.href} className={big ? "sm:col-span-2 lg:row-span-2" : wide ? "lg:col-span-2" : ""} data-reveal="" style={delay(Math.min(i, 7) * 50)}>
-                <Link href={c.href} className={`group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[22px] bg-coal p-6 ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1.5 ${big ? "min-h-[320px] lg:p-9" : compact ? "min-h-[170px]" : "min-h-[210px]"}`}>
-                  {c.photo ? <Img image={{ ...c.photo, alt: "" }} fill sizes={big ? "(min-width: 1024px) 640px, 100vw" : "(min-width: 1024px) 320px, 50vw"} className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" /> : <span aria-hidden="true" className="absolute -right-16 -top-16 -z-20 h-56 w-56 rounded-full bg-accent/30 blur-3xl transition-transform duration-700 group-hover:scale-150" />}
+              <li key={c.href} className={big ? "col-span-2 lg:row-span-2" : wide ? "lg:col-span-2" : !compact && cards.length % 2 === 0 && i === cards.length - 1 ? "max-lg:col-span-2" : ""} data-reveal="" style={delay(Math.min(i, 7) * 50)}>
+                <Link href={c.href} className={`group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[18px] bg-coal p-4 ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1.5 sm:rounded-[22px] sm:p-6 ${big ? "min-h-[260px] lg:min-h-[320px] lg:p-9" : compact ? "min-h-[130px] sm:min-h-[170px]" : "min-h-[150px] sm:min-h-[210px]"}`}>
+                  {c.photo ? <Img image={{ ...c.photo, alt: "" }} fill sizes={big ? "(min-width: 1024px) 640px, 60vw" : "(min-width: 1024px) 320px, 34vw"} className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" /> : <span aria-hidden="true" className="absolute -right-16 -top-16 -z-20 h-56 w-56 rounded-full bg-accent/30 blur-3xl transition-transform duration-700 group-hover:scale-150" />}
                   <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/55 to-night/5" />
-                  <span aria-hidden="true" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:bg-accent group-hover:text-onaccent"><Icon name="arrow" className="h-4 w-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0" /></span>
+                  <span aria-hidden="true" className="absolute right-3 top-3 grid h-9 w-9 place-items-center sm:right-5 sm:top-5 sm:h-11 sm:w-11 rounded-full bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:bg-accent group-hover:text-onaccent"><Icon name="arrow" className="h-4 w-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0" /></span>
                   <span className="mb-3 block h-1 w-9 rounded-full bg-accent transition-all duration-500 group-hover:w-16" aria-hidden="true" />
-                  <span className={`font-serif font-semibold leading-tight tracking-[-0.03em] text-white ${big ? "text-[2rem] lg:text-[2.8rem]" : "text-[1.35rem] lg:text-[1.5rem]"}`}>{c.title}</span>
+                  <span className={`font-serif font-semibold leading-tight tracking-[-0.03em] text-white ${big ? "text-[1.8rem] lg:text-[2.8rem]" : "text-[1.05rem] sm:text-[1.35rem] lg:text-[1.5rem]"}`}>{c.title}</span>
                   {big && c.text && <span className="mt-3 line-clamp-3 max-w-[34rem] text-[15.5px] leading-relaxed text-white/80">{c.text}</span>}
                 </Link>
               </li>

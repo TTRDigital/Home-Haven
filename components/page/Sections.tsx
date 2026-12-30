@@ -105,7 +105,7 @@ function Split({ s, ctx }: { s: Section; ctx: Ctx }) {
         <div className="relative mx-auto w-full max-w-[400px] lg:col-span-5">
           <span aria-hidden="true" className="absolute -inset-6 -z-0 rounded-[60px] blur-3xl" style={{ background: "color-mix(in srgb, var(--color-accent) 30%, transparent)" }} />
           <div className="relative aspect-[9/14] overflow-hidden rounded-[38px] bg-white shadow-[0_50px_90px_-40px_rgb(12_16_19/0.6)] ring-[10px] ring-night" data-unveil="">
-            <Img image={img.image} fill sizes="(min-width: 1024px) 400px, 90vw" className="object-cover" />
+            <Img image={img.image} fill sizes="(min-width: 1024px) 400px, 60vw" className="object-cover" />
           </div>
         </div>
         <div className="lg:col-span-7">
@@ -198,7 +198,7 @@ function Process({ s, ctx }: { s: Section; ctx: Ctx }) {
 export function FlashCard({ number, total, title, body, photo, focus, href }: { number: string; total: string; title: string; body?: React.ReactNode; photo?: ImgT | null; focus?: string; href?: string; dark?: boolean }) {
   return (
     <article className="stack-card group relative isolate flex flex-col justify-between overflow-hidden rounded-[26px] bg-coal text-white shadow-[0_-20px_50px_-30px_rgb(0_0_0/0.7),0_30px_60px_-34px_rgb(0_0_0/0.75)] ring-1 ring-white/10">
-      {photo && <Img image={photo} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" style={focus ? { objectPosition: focus } : undefined} />}
+      {photo && <Img image={photo} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, (max-width: 767px) 60vw, 100vw" className="-z-20 object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]" style={focus ? { objectPosition: focus } : undefined} />}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-night/95 via-night/55 to-night/20 lg:bg-gradient-to-r lg:from-night/92 lg:via-night/55 lg:to-night/10" />
       <div className="grid gap-4 p-5 sm:gap-5 sm:p-8 lg:grid-cols-12 lg:items-start lg:gap-10 lg:p-12">
         <div className="lg:col-span-6">
@@ -278,7 +278,7 @@ function Cta({ s, ctx, form }: { s: Section; ctx: Ctx; form?: FormDef }) {
   const { settings } = ctx;
   return (
     <section id="form" className="on-dark relative isolate overflow-hidden bg-night">
-      {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="100vw" className="-z-20 object-cover" />}
+      {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="(max-width: 767px) 34vw, 60vw" className="-z-20 object-cover" />}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/90" />
       <div className="wrap section grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         <div>

@@ -238,7 +238,7 @@ function View({ s, ctx }: { s: Section; ctx: Ctx }) {
       <section id="form" className="section">
         <div className="wrap">
           <div className="on-dark relative isolate overflow-hidden rounded-[28px] bg-night px-6 py-10 md:px-14 md:py-14">
-            {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="100vw" className="-z-20 object-cover" />}
+            {ctx.photo && <Img image={{ ...ctx.photo, alt: "" }} fill sizes="(max-width: 767px) 34vw, 60vw" className="-z-20 object-cover" />}
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/88" />
             <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
               <div>

@@ -28,7 +28,7 @@ export function GalleryGrid({ images, head }: { images: ImgT[]; head: React.Reac
       </div>
       <button type="button" onClick={() => open(active)} className="frame group relative mt-10 block aspect-[4/3] w-full md:aspect-[16/8] md:!rounded-[36px]" aria-label={images[active].alt} data-unveil="">
         {images.map((im, i) => (
-          <Img key={im.src} image={im} fill sizes="(min-width: 1280px) 1200px, 100vw" className={`object-cover transition-[opacity,transform] duration-[900ms] ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"}`} />
+          <Img key={im.src} image={im} fill sizes="(min-width: 1280px) 1200px, (max-width: 767px) 80vw, 100vw" className={`object-cover transition-[opacity,transform] duration-[900ms] ease-out ${i === active ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"}`} />
         ))}
         <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 md:bottom-7 md:left-7 md:right-7">
           <span className="rounded-full bg-white/90 px-5 py-2.5 text-left text-[14px] font-medium text-ink backdrop-blur">{images[active].alt}</span>
@@ -41,7 +41,7 @@ export function GalleryGrid({ images, head }: { images: ImgT[]; head: React.Reac
         {images.map((im, i) => (
           <li key={im.src}>
             <button type="button" onClick={() => setActive(i)} aria-label={im.alt} aria-current={i === active} className={`frame relative block aspect-square w-full !rounded-[14px] transition-opacity duration-300 md:aspect-[4/3] md:!rounded-[20px] ${i === active ? "opacity-100 ring-2 ring-ink ring-offset-2 ring-offset-white" : "opacity-60 hover:opacity-100"}`}>
-              <Img image={im} fill sizes="(min-width: 768px) 200px, 16vw" className="object-cover" />
+              <Img image={im} fill sizes="(min-width: 768px) 200px, 12vw" className="object-cover" />
             </button>
           </li>
         ))}

@@ -72,7 +72,7 @@ function Hero({ lead, image, label, settings, facts, badge }: { lead: Atom[]; im
   const text = lead.find((a): a is TextAtom => a._type === "rt");
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night">
-      {image && <Img image={image} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover" />}
+      {image && <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 100vw" className="hero-zoom -z-20 object-cover" />}
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(16,24,34,.62) 0%, rgba(16,24,34,.5) 45%, rgba(16,24,34,.78) 100%)" }} />
       <div className={`wrap flex flex-col items-center pt-36 text-center lg:pt-44 ${facts.length ? "min-h-[92svh] pb-10" : "pb-20 lg:pb-28"}`}>
         <div className="my-auto flex flex-col items-center">

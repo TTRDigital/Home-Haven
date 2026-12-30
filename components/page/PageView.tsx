@@ -62,7 +62,7 @@ function Banner({ lead, image, eyebrow, settings, tall }: { lead: Atom[]; image:
   const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
   return (
     <section className={`on-dark relative isolate flex flex-col justify-center overflow-hidden bg-night ${tall ? "min-h-[100svh]" : "min-h-[640px] md:min-h-[min(760px,92svh)]"}`}>
-      {image && <Img image={image} fill priority sizes="100vw" quality={90} className="hero-zoom -z-20 object-cover" />}
+      {image && <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 100vw" quality={90} className="hero-zoom -z-20 object-cover" />}
       <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(90deg, rgba(12,16,19,.9) 0%, rgba(12,16,19,.62) 42%, rgba(12,16,19,.2) 100%), linear-gradient(180deg, rgba(12,16,19,.55) 0%, rgba(12,16,19,0) 30%, rgba(12,16,19,.5) 100%)" }} />
       <div className="wrap pb-16 pt-32 lg:pb-20 lg:pt-36">
         <div className="max-w-[820px]">
