@@ -11,8 +11,9 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 import { Dash, SectionView, delay, is, layoutOf } from "@/components/page/Sections";
-import { Gallery, Highlights, Offers, homeWhy, serviceCards, type Card } from "@/components/page/PageView";
+import { Highlights, Offers, homeWhy, serviceCards, type Card } from "@/components/page/PageView";
 import { Certified, FaqTeaser, plainHeading } from "@/components/v2/V2PageView";
+import { BeforeAfter, type Pair } from "./BeforeAfter";
 
 /**
  * Fourth version of every page (under /v4), after the client's reply: the dark theme they chose,
@@ -39,6 +40,8 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
   const photo = page.heroImage || pagePhoto();
   const services = await serviceCards(settings, v4href);
   const why = home ? await homeWhy() : undefined;
+  // The roof page's process steps, shown on the home page too (the live site's words)
+  const process = home ? (await getPage("/new-page"))?.sections.find((x) => layoutOf(x) === "process") : undefined;
   const faqPage = home ? await getPage("/faq-1") : undefined;
   const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
@@ -61,7 +64,9 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
       {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
       {!grid && <ServiceGrid label={services.label} cards={services.cards.filter((c) => c.href !== here)} compact />}
-      {home && <Gallery images={galleryPhotos()} />}
+      {home && process && <SectionView s={process} ctx={{ settings, photo, index: 0 }} />}
+      {home && <Work settings={settings} />}
+      {home && <Trust settings={settings} />}
       {(home || page.path === "/contact-5") && <Area settings={settings} />}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v4href("/faq-1")} />}
       {sections.slice(cut).map(view)}
@@ -151,6 +156,63 @@ function Area({ settings }: { settings: SiteSettings }) {
         <ul className="flex flex-wrap gap-2.5">
           {settings.towns.map((t, i) => (
             <li key={t.href} data-reveal="" style={delay(i * 30)}><Link href={v4href(t.href)} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 font-serif text-[15px] font-semibold text-white transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-onaccent">{t.label}</Link></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Before and after, in place of the gallery. Until the client sends real pairs, the stand-in
+ * photos are shown with a greyed copy as "before" so the layout can be judged.
+ */
+function Work({ settings }: { settings: SiteSettings }) {
+  const real: Pair[] = settings.beforeAfter || [];
+  const pairs: Pair[] = real.length ? real : galleryPhotos().slice(0, 3).map((im) => ({ before: { ...im, alt: "" }, after: im, placeholder: true }));
+  if (!pairs.length) return null;
+  return (
+    <section className="on-dark section bg-night">
+      <div className="wrap">
+        <Dash />
+        <h2 className="h2" data-reveal="">Before and After</h2>
+        <BeforeAfter pairs={pairs} />
+      </div>
+    </section>
+  );
+}
+
+/** Stand-ins that show where reviews go. Never shown once real reviews are in the settings. */
+const REVIEW_SLOTS = [0, 1, 2].map(() => ({ name: "Customer name", text: "A real customer review goes here, word for word.", source: "Google" }));
+
+/** Trust: the confirmed credentials as tiles, then customer reviews. */
+function Trust({ settings }: { settings: SiteSettings }) {
+  const real = settings.reviews || [];
+  const reviews = real.length ? real : REVIEW_SLOTS;
+  const facts = settings.highlights || [];
+  return (
+    <section className="section bg-paper">
+      <div className="wrap">
+        <Dash />
+        <h2 className="h2" data-reveal="">Reviews</h2>
+        {facts.length > 0 && (
+          <ul className="mt-8 grid grid-cols-2 gap-2.5 lg:mt-10 lg:grid-cols-5 lg:gap-4">
+            {facts.map((t, i) => (
+              <li key={t} className={`flex items-center gap-3 rounded-[16px] bg-night px-4 py-4 font-serif text-[13.5px] font-semibold leading-tight text-white lg:px-5 lg:py-5 lg:text-[15px] ${facts.length % 2 && i === facts.length - 1 ? "max-lg:col-span-2" : ""}`}>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} /></span>{t}
+              </li>
+            ))}
+          </ul>
+        )}
+        <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+          {reviews.map((r, i) => (
+            <li key={i} className={`flex w-[84%] shrink-0 snap-center flex-col justify-between gap-7 rounded-[22px] bg-white p-6 ring-1 ring-rule md:w-auto lg:p-8 ${real.length ? "" : "border-2 border-dashed border-rule ring-0"}`}>
+              <div>
+                <p aria-hidden="true" className="flex gap-1 text-accent">{[0, 1, 2, 3, 4].map((k) => <svg key={k} viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.500 7.700l5.900-.8z" /></svg>)}</p>
+                <p className={`mt-5 text-[16px] leading-[1.7] ${real.length ? "text-ink" : "text-soft"}`}>{r.text}</p>
+              </div>
+              <p className="font-serif text-[15px] font-semibold text-ink">{r.name}{r.source && <span className="ml-2 font-sans text-[13px] font-normal text-soft">{r.source}</span>}</p>
+            </li>
           ))}
         </ul>
       </div>

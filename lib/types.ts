@@ -99,6 +99,10 @@ export type SiteSettings = {
   areaServed: string[];
   /** Town pages, listed in the footer. */
   towns?: NavItem[];
+  /** Real customer reviews, word for word, with the reviewer's name and where it was posted. */
+  reviews?: { name: string; text: string; source?: string }[];
+  /** Before-and-after photo pairs of real jobs. */
+  beforeAfter?: { before: Img; after: Img; caption?: string }[];
   /** The line under the logo in the footer (the live site's). */
   tagline?: string;
   socials: { label: string; href: string }[];
