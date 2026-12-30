@@ -1,13 +1,14 @@
 /**
- * Changes on top of the live site's words, from the client's onboarding form and TTR's review
+ * Changes on top of the live site's words, from the client's onboarding form and their replies
  * (December 2026). Kept apart from the generated copy of the live site so each change is easy to
  * see, approve or undo:
- *  - the roof page names cedar shingles and flat roofing and says the company is GAF certified;
+ *  - Home Haven is a general contractor that leads with roofing: every live service page stays,
+ *    and Roof Repairs, Gutters and Kitchens (services the client named) each get a page;
+ *  - no cedar roofing (not offered) and no flat roofing pages (not promoted);
+ *  - the roof page says the company is GAF certified;
  *  - "across Connecticut" becomes the area the client covers;
  *  - the reasons list gains the client's line about who answers the phone;
- *  - the site is roofing only: Siding, Windows, Decks and Baths and Showers are no longer pages;
- *  - one page for each roofing service the client listed (ROOF_SERVICES), in a Services menu;
- *  - one roofing page per town in the area (content/updates.ts TOWNS).
+ *  - one roofing page per town in the area (TOWNS).
  */
 import type { Atom, Page, Section } from "@/lib/types";
 
@@ -15,13 +16,13 @@ export const AREA = "New Haven County and the Central Shoreline";
 /** Towns with their own roofing page. Edit this list to add or remove a town page. */
 export const TOWNS = ["Hamden", "New Haven", "North Haven", "East Haven", "West Haven", "Branford", "North Branford", "Guilford", "Madison", "Wallingford"];
 export const townPath = (town: string) => `/roofing-${town.toLowerCase().replace(/\s+/g, "-")}-ct`;
-/** The roofing services the client listed on the onboarding form, each with its own page (in menu order). */
-export const ROOF_SERVICES = [
-  { label: "Asphalt Shingles", path: "/asphalt-shingles", h1: "Asphalt Shingle Roofing", lead: "Asphalt shingles are the most common roof on homes in Connecticut, and they are the roof we install most.", list: ["Asphalt Shingles", "Architectural Shingles", "Impact-Resistant Roofing Options"] },
-  { label: "Cedar Shingles", path: "/cedar-shingles", h1: "Cedar Shingle Roofing", lead: "We install and replace cedar shingle roofs for homeowners who want the look of natural wood.", list: [] as string[] },
-  { label: "Flat Roofing", path: "/flat-roofing", h1: "Flat Roofing", lead: "We install and replace flat roofs, including the low-slope sections over porches, additions and garages.", list: [] as string[] },
+/** Services the client named that the live site has no page for. `roof` pages reuse the roof page's sections. */
+export const NEW_SERVICES = [
+  { label: "Roof Repairs", path: "/roof-repairs", h1: "Roof Repairs", roof: true, lead: "We repair roofs for homeowners across New Haven County and the Central Shoreline, including leaks and storm damage. Our team can perform a professional inspection to determine whether a repair or full replacement is the best option." },
+  { label: "Gutters", path: "/gutters", h1: "Gutter Installation", roof: false, lead: "We install and replace gutters, on their own or as part of a new roof or siding project." },
+  { label: "Kitchens", path: "/kitchens", h1: "Kitchen Remodeling", roof: false, lead: "We remodel kitchens as part of our interior remodeling and restoration work." },
 ];
-export const REMOVED = ["/baths-and-showers", "/siding", "/new-page-1", "/decks"];
+export const REMOVED: string[] = [];
 
 let n = 0;
 const key = () => `u${String(++n).padStart(3, "0")}`;
@@ -47,7 +48,7 @@ function roofPage(p: Page): Page {
     ...p,
     sections: p.sections.map((s) => {
       const h = headingOf(s);
-      if (/^roofing materials/i.test(h)) return { ...addItems(s, ["Cedar Shingles", "Flat Roofing"]), atoms: [...addItems(s, ["Cedar Shingles", "Flat Roofing"]).atoms, rt(GAF)] };
+      if (/^roofing materials/i.test(h)) return { ...s, atoms: [...s.atoms, rt(GAF)] };
       if (/^why choose/i.test(h)) return addItems(s, ["GAF certified", "Financing available", WHO_ANSWERS]);
       return s;
     }),
@@ -61,7 +62,7 @@ function townPage(town: string, roof: Page): Page {
   const cta = roof.sections.find((s) => s.atoms.some((a) => a._type === "form"));
   const place = `${town}, CT`;
   const title = `Roofing in ${place}`;
-  const description = `Roof replacement in ${place} by Home Haven Roofing and Restoration: GAF certified, family-owned and operated. Asphalt shingles, cedar shingles and flat roofing. Free estimates.`;
+  const description = `Roof replacement in ${place} by Home Haven Roofing and Restoration: GAF certified, family-owned and operated. Roof repairs and replacements. Free estimates.`;
   const rekey = (s: Section): Section => JSON.parse(JSON.stringify(s).replace(/"_key":"([^"]+)"/g, (_m, k) => `"_key":"${k}-${town.toLowerCase().replace(/\s+/g, "-")}"`));
   return {
     _id: `page-town-${town.toLowerCase().replace(/\s+/g, "-")}`,
@@ -73,10 +74,10 @@ function townPage(town: string, roof: Page): Page {
     sections: [
       section([
         hdg(1, title),
-        rt({ strong: "Home Haven Roofing and Restoration" }, ` replaces roofs for homeowners in ${town} and the rest of ${AREA}. We are a family-owned company with over 10 years of experience in the home improvement industry.`),
+        rt({ strong: "Home Haven Roofing and Restoration" }, ` repairs and replaces roofs for homeowners in ${town} and the rest of ${AREA}. We are a family-owned company with over 10 years of experience in the home improvement industry.`),
         rt(`When you call us about your roof in ${town}, you speak to a member of our family, not a call center. Estimates are free and financing is available.`),
       ]),
-      section([hdg(2, `Roofing We Install in ${town}`), rt(GAF), list(["Asphalt Shingles", "Architectural Shingles", "Impact-Resistant Roofing Options", "Cedar Shingles", "Flat Roofing"])]),
+      section([hdg(2, `Roofing We Install in ${town}`), rt(GAF), list(["Asphalt Shingles", "Architectural Shingles", "Impact-Resistant Roofing Options"])]),
       ...(process ? [rekey(process)] : []),
       ...(why ? [rekey(why)] : []),
       ...(cta ? [rekey(cta)] : []),
@@ -84,31 +85,28 @@ function townPage(town: string, roof: Page): Page {
   } as unknown as Page;
 }
 
-/** One page for a roofing service, built only from facts the client has confirmed. */
-function servicePage(sv: (typeof ROOF_SERVICES)[number], roof: Page): Page {
+/** One page for a service the client named, built only from facts the client has confirmed. */
+function servicePage(sv: (typeof NEW_SERVICES)[number], roof: Page, home?: Page): Page {
   const slug = sv.path.slice(1);
-  const pick = (re: RegExp) => roof.sections.find((s) => re.test(headingOf(s)));
-  const process = roof.sections.find((s) => s.atoms.filter((a) => a._type === "box").length >= 2);
-  const cta = roof.sections.find((s) => s.atoms.some((a) => a._type === "form"));
+  const from = sv.roof ? roof : home || roof;
+  const cta = from.sections.find((s) => s.atoms.some((a) => a._type === "form"));
+  const why = sv.roof ? roof.sections.find((s) => /^why choose/i.test(headingOf(s))) : undefined;
   const rekey = (s: Section): Section => JSON.parse(JSON.stringify(s).replace(/"_key":"([^"]+)"/g, (_m, k) => `"_key":"${k}-${slug}"`));
   const title = `${sv.h1} | Home Haven Roofing and Restoration`;
-  const description = `${sv.h1} in ${AREA} by Home Haven Roofing and Restoration: GAF certified, family-owned and operated. Free estimates and financing available.`;
-  const why = pick(/^why choose/i);
+  const description = `${sv.h1} in ${AREA} by Home Haven Roofing and Restoration, a family-owned company. Free estimates and financing available.`;
   return {
     _id: `page-service-${slug}`,
     kind: "page",
     title: sv.label,
     path: sv.path,
     seo: { title, description, canonical: `https://www.homehavenct.com${sv.path}`, ogTitle: title, ogDescription: description, ogType: "website" },
-    heroImage: roof.heroImage,
+    heroImage: sv.roof ? roof.heroImage : undefined,
     sections: [
       section([
         hdg(1, sv.h1),
         rt(sv.lead),
-        rt({ strong: "Home Haven Roofing and Restoration" }, ` is a family-owned company serving ${AREA}. ${GAF} Estimates are free and financing is available.`),
+        rt({ strong: "Home Haven Roofing and Restoration" }, ` is a family-owned company serving ${AREA}. ${sv.roof ? `${GAF} ` : ""}Estimates are free and financing is available.`),
       ]),
-      ...(sv.list.length ? [section([hdg(2, `${sv.label} We Install`), list(sv.list)])] : []),
-      ...(process ? [rekey(process)] : []),
       ...(why ? [rekey(why)] : []),
       ...(cta ? [rekey(cta)] : []),
     ],
@@ -120,5 +118,6 @@ export function withUpdates(pages: Page[]): Page[] {
   const kept = pages.filter((p) => !REMOVED.includes(p.path)).map((p) => replaceText(p, /homeowners across Connecticut/g, `homeowners across ${AREA}`) as Page);
   const out = kept.map((p) => (p.path === "/new-page" ? roofPage(p) : p));
   const roof = out.find((p) => p.path === "/new-page");
-  return roof ? [...out, ...ROOF_SERVICES.map((sv) => servicePage(sv, roof)), ...TOWNS.map((t) => townPage(t, roof))] : out;
+  const home = out.find((p) => p.path === "/");
+  return roof ? [...out, ...NEW_SERVICES.map((sv) => servicePage(sv, roof, home)), ...TOWNS.map((t) => townPage(t, roof))] : out;
 }

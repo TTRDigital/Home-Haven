@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { pagePhoto, roofPhotos } from "@/lib/photos";
+import { galleryPhotos, pagePhoto } from "@/lib/photos";
 import { telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
@@ -56,14 +56,14 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
       {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
       {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={roofPhotos()} />}
+      {home && <Gallery images={galleryPhotos()} />}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
       {sections.slice(cut).map(view)}
     </div>
   );
 }
 
-const plainHeading = (p: Page) => p.sections.flatMap((s) => s.atoms).find(is("hdg"))?.text || p.title;
+export const plainHeading = (p: Page) => p.sections.flatMap((s) => s.atoms).find(is("hdg"))?.text || p.title;
 
 /** Banner: the photo edge to edge, everything centred on it, and on the home page three facts on a glass bar at its foot. */
 function Hero({ lead, image, label, settings, facts, badge }: { lead: Atom[]; image: ImgT | null; label: string; settings: SiteSettings; facts: string[]; badge?: string }) {
@@ -102,7 +102,7 @@ function Hero({ lead, image, label, settings, facts, badge }: { lead: Atom[]; im
 }
 
 /** The certification, large, in a red band right under the banner (the roof page's own sentence about it). */
-function Certified({ title, text, settings }: { title: string; text: string; settings: SiteSettings }) {
+export function Certified({ title, text, settings }: { title: string; text: string; settings: SiteSettings }) {
   return (
     <section className="relative overflow-hidden bg-accent text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-[420px] w-[420px] rounded-full bg-white/10" />
@@ -119,7 +119,7 @@ function Certified({ title, text, settings }: { title: string; text: string; set
 }
 
 /** A few questions from the FAQ page, with a link to the rest (the FAQ page's own words). */
-function FaqTeaser({ faq, title }: { faq: FaqAtom; title: string }) {
+export function FaqTeaser({ faq, title }: { faq: FaqAtom; title: string }) {
   return (
     <section className="section bg-tint">
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">

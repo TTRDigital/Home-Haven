@@ -1,0 +1,159 @@
+import Link from "next/link";
+import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
+import { getPage } from "@/lib/content";
+import { galleryPhotos, pagePhoto } from "@/lib/photos";
+import { telHref } from "@/lib/site";
+import { GAF } from "@/content/updates";
+import { RichText } from "@/components/blocks/RichText";
+import { Img } from "@/components/ui/Img";
+import { Icon } from "@/components/ui/Icon";
+import { LeadForm } from "@/components/forms/LeadForm";
+import { QuoteButton } from "@/components/forms/QuoteDialog";
+import { Accent } from "@/components/page/Accent";
+import { Dash, SectionView, delay, is, layoutOf } from "@/components/page/Sections";
+import { Gallery, Highlights, Offers, homeWhy, serviceCards, type Card } from "@/components/page/PageView";
+import { Certified, FaqTeaser, plainHeading } from "@/components/v2/V2PageView";
+
+/**
+ * Fourth version of every page (under /v4), after the client's reply: the dark theme they chose,
+ * laid out for a general contractor that leads with roofing. The home banner names every service
+ * and carries the quote form, the facts sit in a strip under it, and all services follow at once
+ * as a grid of photo tiles with the roof first and largest.
+ */
+export const V4 = "/v4";
+export const v4href = (href: string) => (href.startsWith("/") ? `${V4}${href === "/" ? "" : href}` : href);
+
+export async function V4PageView({ page, settings }: { page: Page; settings: SiteSettings }) {
+  const home = page.path === "/";
+  const [first, ...others] = page.sections;
+  const lead: Atom[] = [];
+  const rest: Atom[] = [];
+  let paras = 0;
+  for (const a of first?.atoms || []) {
+    if (!rest.length && a._type === "hdg") lead.push(a);
+    else if (!rest.length && a._type === "rt" && paras === 0) { lead.push(a); paras++; }
+    else rest.push(a);
+  }
+  const inV4 = (a: Atom): Atom => (a._type === "btn" && a.href ? { ...a, href: v4href(a.href) } : a);
+  const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others].map((x) => ({ ...x, atoms: x.atoms.map(inV4) }));
+  const photo = page.heroImage || pagePhoto();
+  const services = await serviceCards(settings, v4href);
+  const why = home ? await homeWhy() : undefined;
+  const faqPage = home ? await getPage("/faq-1") : undefined;
+  const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
+  const closing = sections.findIndex((s) => layoutOf(s) === "cta");
+  const cut = closing < 0 ? sections.length : closing;
+  let lists = 0;
+  const view = (s: Section) => <SectionView key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
+  const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
+  const badge = (settings.highlights || []).find((t) => /gaf/i.test(t));
+  const roofing = /^\/(new-page|roof-repairs|roofing-)/.test(page.path);
+  const grid = home || page.path === "/about";
+  const here = v4href(page.path);
+
+  return (
+    <div className="v2 v4">
+      <Hero lead={lead} image={photo} label={label} names={services.cards.map((c) => c.title)} settings={settings} home={home} />
+      <Highlights items={settings.highlights || []} />
+      {grid && <ServiceGrid label={services.label} cards={services.cards} />}
+      {sections.slice(0, cut).map(view)}
+      {badge && (home || roofing) && <Certified title={badge} text={GAF} settings={settings} />}
+      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
+      {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
+      {!grid && <ServiceGrid label={services.label} cards={services.cards.filter((c) => c.href !== here)} compact />}
+      {home && <Gallery images={galleryPhotos()} />}
+      {home && <Area settings={settings} />}
+      {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
+      {sections.slice(cut).map(view)}
+    </div>
+  );
+}
+
+/**
+ * Banner. Home: the service names in a line, the headline and the phone on the left, the quote
+ * form on the right. Other pages: the page's name, headline, opening words and two buttons.
+ */
+function Hero({ lead, image, label, names, settings, home }: { lead: Atom[]; image: ImgT | null; label: string; names: string[]; settings: SiteSettings; home: boolean }) {
+  const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
+  const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
+  const text = lead.find((a): a is TextAtom => a._type === "rt");
+  const form = settings.forms.find((f) => f.formKey === "quick") || settings.forms[0];
+  return (
+    <section className="on-dark relative isolate overflow-hidden bg-night">
+      {image && <Img image={image} fill priority sizes="100vw" className="hero-zoom -z-20 object-cover" />}
+      <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: "linear-gradient(100deg, rgba(7,17,31,.94) 0%, rgba(7,17,31,.78) 45%, rgba(7,17,31,.5) 100%)" }} />
+      <div className={`wrap grid items-center gap-10 pt-32 lg:gap-16 lg:pt-40 ${home ? "pb-12 lg:grid-cols-[minmax(0,1fr)_470px] lg:pb-16 lg:pt-32" : "pb-16 lg:pb-24"}`}>
+        <div className="max-w-[760px]">
+          {home ? (
+            <ul className="rise flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] font-bold uppercase tracking-[0.2em] text-white/85" style={delay(60)}>
+              {names.map((n, i) => <li key={n} className="flex items-center gap-3">{i > 0 && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" />}{n}</li>)}
+            </ul>
+          ) : (
+            label && <p className="chip rise" style={delay(60)}>{label}</p>
+          )}
+          {h1 && <h1 className={`h1 rise mt-6 ${home ? "!text-[clamp(2.8rem,6vw,5.6rem)]" : "!text-[clamp(2.5rem,5vw,4.6rem)]"} !leading-[1.02]`} style={delay(160)}><Accent text={h1.text} /></h1>}
+          {sub && <h2 className="rise mt-5 max-w-[620px] font-serif text-[1.3rem] leading-snug text-white md:text-[1.6rem]" style={delay(240)}>{sub.text}</h2>}
+          {text && <div className="lede rise mt-6 max-w-[600px]" style={delay(300)}><RichText value={text.body} /></div>}
+          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={delay(380)}>
+            {!home && <QuoteButton formKey={settings.headerCta.formKey} className="btn">{settings.headerCta.label}</QuoteButton>}
+            <a href={telHref(settings.phoneE164)} className={`btn ${home ? "" : "btn-glass"}`}><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
+          </div>
+        </div>
+        {home && form && (
+          <div className="rise rounded-[26px] bg-white p-6 text-body shadow-[0_50px_100px_-40px_rgb(0_0_0/0.9)] ring-4 ring-accent/90 sm:p-7" style={delay(300)}>
+            <p className="mb-5 font-serif text-[1.45rem] font-semibold leading-tight tracking-[-0.02em] text-ink">{settings.popupHeading}</p>
+            <LeadForm form={form} phone={settings.phone} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Every service as a photo tile, the roof first and largest. `compact`: a single row of small tiles under a service page. */
+function ServiceGrid({ label, cards, compact }: { label: string; cards: Card[]; compact?: boolean }) {
+  if (!cards.length) return null;
+  return (
+    <section className="on-dark section bg-night">
+      <div className="wrap">
+        <Dash />
+        <h2 className="h2" data-reveal="">{label}</h2>
+        <ul className={`mt-10 grid gap-4 sm:grid-cols-2 lg:gap-5 ${compact ? "lg:grid-cols-4" : "lg:auto-rows-[230px] lg:grid-cols-4"}`}>
+          {cards.map((c, i) => {
+            const big = !compact && i === 0;
+            const wide = !compact && i === cards.length - 1 && cards.length % 4 === 0;
+            return (
+              <li key={c.href} className={big ? "sm:col-span-2 lg:row-span-2" : wide ? "lg:col-span-2" : ""} data-reveal="" style={delay(Math.min(i, 7) * 50)}>
+                <Link href={c.href} className={`group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[22px] bg-coal p-6 ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1.5 ${big ? "min-h-[320px] lg:p-9" : compact ? "min-h-[170px]" : "min-h-[210px]"}`}>
+                  {c.photo ? <Img image={{ ...c.photo, alt: "" }} fill sizes={big ? "(min-width: 1024px) 640px, 100vw" : "(min-width: 1024px) 320px, 50vw"} className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" /> : <span aria-hidden="true" className="absolute -right-16 -top-16 -z-20 h-56 w-56 rounded-full bg-accent/30 blur-3xl transition-transform duration-700 group-hover:scale-150" />}
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/55 to-night/5" />
+                  <span aria-hidden="true" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-all duration-300 group-hover:bg-accent group-hover:text-onaccent"><Icon name="arrow" className="h-4 w-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0" /></span>
+                  <span className="mb-3 block h-1 w-9 rounded-full bg-accent transition-all duration-500 group-hover:w-16" aria-hidden="true" />
+                  <span className={`font-serif font-semibold leading-tight tracking-[-0.03em] text-white ${big ? "text-[2rem] lg:text-[2.8rem]" : "text-[1.35rem] lg:text-[1.5rem]"}`}>{c.title}</span>
+                  {big && c.text && <span className="mt-3 line-clamp-3 max-w-[34rem] text-[15.5px] leading-relaxed text-white/80">{c.text}</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The area served and its town pages, as a row of links. */
+function Area({ settings }: { settings: SiteSettings }) {
+  if (!settings.towns?.length) return null;
+  return (
+    <section className="on-dark section border-y border-white/10 bg-coal">
+      <div className="wrap grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div><Dash /><h2 className="h2" data-reveal="">{settings.areaServed.map((a, i) => <span key={a} className="block">{i === settings.areaServed.length - 1 ? <em>{a}</em> : a}</span>)}</h2></div>
+        <ul className="flex flex-wrap gap-2.5">
+          {settings.towns.map((t, i) => (
+            <li key={t.href} data-reveal="" style={delay(i * 30)}><Link href={v4href(t.href)} className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 font-serif text-[15px] font-semibold text-white transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-onaccent">{t.label}</Link></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -1,5 +1,5 @@
 import test from "node:test";
-import { ROOF_SERVICES, TOWNS, townPath } from "../content/updates.ts";
+import { NEW_SERVICES, TOWNS, townPath } from "../content/updates.ts";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fallbackPages, fallbackSettings } from "../content/site.ts";
@@ -8,14 +8,14 @@ import { redirects } from "../redirects.ts";
 const paths = new Set(fallbackPages.map((p) => p.path));
 
 /** Every address the live site (homehavenct.com) serves must exist with its exact URL. */
-const REQUIRED = "/ /about /new-page /faq-1 /contact-5".split(" ");
+const REQUIRED = "/ /about /new-page /siding /new-page-1 /decks /baths-and-showers /faq-1 /contact-5".split(" ");
 
 test("every live address exists, lowercase with no trailing slash", () => {
   for (const p of REQUIRED) assert.ok(paths.has(p), `missing ${p}`);
   for (const p of paths) assert.match(p, /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/, p);
   // plus one roofing page per town
-  assert.equal(paths.size, REQUIRED.length + TOWNS.length + ROOF_SERVICES.length);
-  for (const s of ROOF_SERVICES) assert.ok(paths.has(s.path), `missing ${s.path}`);
+  assert.equal(paths.size, REQUIRED.length + TOWNS.length + NEW_SERVICES.length);
+  for (const s of NEW_SERVICES) assert.ok(paths.has(s.path), `missing ${s.path}`);
   for (const t of TOWNS) assert.ok(paths.has(townPath(t)), `missing ${t}`);
 });
 

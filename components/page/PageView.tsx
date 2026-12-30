@@ -1,6 +1,6 @@
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { pagePhoto, roofPhotos } from "@/lib/photos";
+import { galleryPhotos, pagePhoto, roofPhotos } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
@@ -48,7 +48,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
       {services.cards.length > 0 && <Giant items={services.cards.map((c) => c.title)} />}
       {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={roofPhotos()} />}
+      {home && <Gallery images={galleryPhotos()} />}
       {sections.slice(cut).map(view)}
     </>
   );

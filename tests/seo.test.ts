@@ -21,7 +21,7 @@ test("no rating, AggregateRating or Review data anywhere in the structured data"
 
 test("business schema services: the five service pages in the menu", () => {
   const ld = businessJsonLd(fallbackSettings) as { hasOfferCatalog: { itemListElement: { itemOffered: { url: string } }[] } };
-  assert.deepEqual(ld.hasOfferCatalog.itemListElement.map((o) => o.itemOffered.url.replace("https://www.homehavenct.com", "")), ["/new-page", "/asphalt-shingles", "/cedar-shingles", "/flat-roofing"]);
+  assert.deepEqual(ld.hasOfferCatalog.itemListElement.map((o) => o.itemOffered.url.replace("https://www.homehavenct.com", "")), ["/new-page", "/roof-repairs", "/siding", "/new-page-1", "/gutters", "/decks", "/baths-and-showers", "/kitchens"]);
 });
 
 test("FAQ schema only from questions that are on the page", () => {

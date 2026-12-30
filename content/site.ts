@@ -4,14 +4,24 @@
  * Location is town and ZIP only: the live site shows a P.O. box, which is not shown here.
  */
 import { legacyPages } from "./legacy/site.data.ts";
-import { QUOTE_FORM } from "../lib/forms.ts";
-import { ROOF_SERVICES, TOWNS, townPath, withUpdates } from "./updates.ts";
+import { QUICK_FORM, QUOTE_FORM } from "../lib/forms.ts";
+import { NEW_SERVICES, TOWNS, townPath, withUpdates } from "./updates.ts";
 import type { Page, SiteSettings } from "@/lib/types";
 
 /** Service pages, in menu order (schema services, the home page's service list). */
-export const servicePaths = ["/new-page", ...ROOF_SERVICES.map((s) => s.path)];
-
-const services = [{ label: "Roof Replacements", href: "/new-page" }, ...ROOF_SERVICES.map((s) => ({ label: s.label, href: s.path }))];
+const added = Object.fromEntries(NEW_SERVICES.map((n) => [n.path, { label: n.label, href: n.path }]));
+/** Roofing first (replacements, then repairs), then the rest of what the company does. */
+const services = [
+  { label: "Roof Replacements", href: "/new-page" },
+  added["/roof-repairs"],
+  { label: "Siding", href: "/siding" },
+  { label: "Windows", href: "/new-page-1" },
+  added["/gutters"],
+  { label: "Decks", href: "/decks" },
+  { label: "Baths and Showers", href: "/baths-and-showers" },
+  added["/kitchens"],
+];
+export const servicePaths = services.map((n) => n.href);
 
 export const fallbackPages = withUpdates(legacyPages as unknown as Page[]);
 
@@ -54,7 +64,7 @@ export const fallbackSettings: SiteSettings = {
     { label: "Contact", href: "/contact-5" },
   ],
   popupHeading: "Get a Free Estimate",
-  forms: [QUOTE_FORM],
+  forms: [QUOTE_FORM, QUICK_FORM],
   logo: { src: "/images/brand/logo.png", alt: "Home Haven Roofing and Restoration", width: 560, height: 488 },
   defaultOgImage: "/images/site/roof-aerial.webp",
   authors: [],
