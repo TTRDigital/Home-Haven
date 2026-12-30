@@ -11,8 +11,8 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
 import { Dash, SectionView, delay, is, layoutOf } from "@/components/page/Sections";
-import { Highlights, Offers, homeWhy, serviceCards, type Card } from "@/components/page/PageView";
-import { Certified, FaqTeaser, plainHeading } from "@/components/v2/V2PageView";
+import { Highlights, Offers, serviceCards, type Card } from "@/components/page/PageView";
+import { Certified } from "@/components/v2/V2PageView";
 import { BeforeAfter, type Pair } from "./BeforeAfter";
 
 /**
@@ -39,11 +39,8 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
   const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others].map((x) => ({ ...x, atoms: x.atoms.map(inV4) }));
   const photo = page.heroImage || pagePhoto();
   const services = await serviceCards(settings, v4href);
-  const why = home ? await homeWhy() : undefined;
   // The roof page's process steps, shown on the home page too (the live site's words)
   const process = home ? (await getPage("/new-page"))?.sections.find((x) => layoutOf(x) === "process") : undefined;
-  const faqPage = home ? await getPage("/faq-1") : undefined;
-  const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
   const cut = closing < 0 ? sections.length : closing;
   let lists = 0;
@@ -57,19 +54,18 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
   return (
     <div className="v2 v4">
       <Hero lead={lead} image={photo} label={label} names={services.cards.map((c) => c.title)} settings={settings} home={home} />
-      <Highlights items={settings.highlights || []} />
+      {!home && <Highlights items={settings.highlights || []} />}
       {home && <Trusted settings={settings} />}
       {grid && <ServiceGrid label={services.label} cards={services.cards} />}
       {sections.slice(0, cut).map(view)}
-      {badge && (home || roofing) && <Certified title={badge} text={GAF} settings={settings} />}
-      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
-      {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
+      {badge && roofing && <Certified title={badge} text={GAF} settings={settings} />}
+      {page.path === "/new-page" && <Offers items={(settings.offers || []).slice(0, 1)} settings={settings} />}
       {!grid && <ServiceGrid label={services.label} cards={services.cards.filter((c) => c.href !== here)} compact />}
       {home && process && <Steps s={process} />}
       {home && <Work settings={settings} />}
       {home && <Trust settings={settings} />}
-      {(home || page.path === "/contact-5") && <Area settings={settings} />}
-      {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v4href("/faq-1")} />}
+      {home && <Offers items={settings.offers || []} settings={settings} />}
+      {page.path === "/contact-5" && <Area settings={settings} />}
       {sections.slice(cut).map(view)}
     </div>
   );
@@ -129,7 +125,7 @@ function ServiceGrid({ label, cards, compact }: { label: string; cards: Card[]; 
             const big = !compact && i === 0;
             const wide = !compact && i === cards.length - 1 && cards.length % 4 === 0;
             return (
-              <li key={c.href} className={big ? "col-span-2 lg:row-span-2" : wide ? "lg:col-span-2" : !compact && cards.length % 2 === 0 && i === cards.length - 1 ? "max-lg:col-span-2" : ""} data-reveal="" style={delay(Math.min(i, 7) * 50)}>
+              <li key={c.href} className={`${big ? "col-span-2 lg:row-span-2" : wide ? "lg:col-span-2" : ""} ${!compact && cards.length % 2 === 0 && i === cards.length - 1 ? "max-lg:col-span-2" : ""}`} data-reveal="" style={delay(Math.min(i, 7) * 50)}>
                 <Link href={c.href} className={`group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[18px] bg-coal p-4 ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1.5 sm:rounded-[22px] sm:p-6 ${big ? "min-h-[260px] lg:min-h-[320px] lg:p-9" : compact ? "min-h-[130px] sm:min-h-[170px]" : "min-h-[150px] sm:min-h-[210px]"}`}>
                   {c.photo ? <Img image={{ ...c.photo, alt: "" }} fill sizes={big ? "(min-width: 1024px) 640px, 60vw" : "(min-width: 1024px) 320px, 34vw"} className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" /> : <span aria-hidden="true" className="absolute -right-16 -top-16 -z-20 h-56 w-56 rounded-full bg-accent/30 blur-3xl transition-transform duration-700 group-hover:scale-150" />}
                   <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/55 to-night/5" />
@@ -190,22 +186,12 @@ const REVIEW_SLOTS = [0, 1, 2].map(() => ({ name: "Customer name", text: "A real
 function Trust({ settings }: { settings: SiteSettings }) {
   const real = settings.reviews || [];
   const reviews = real.length ? real : REVIEW_SLOTS;
-  const facts = settings.highlights || [];
   return (
     <section className="section bg-paper">
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">Reviews</h2>
-        {facts.length > 0 && (
-          <ul className="mt-8 grid grid-cols-2 gap-2.5 lg:mt-10 lg:grid-cols-5 lg:gap-4">
-            {facts.map((t, i) => (
-              <li key={t} className={`flex items-center gap-3 rounded-[16px] bg-night px-4 py-4 font-serif text-[13.5px] font-semibold leading-tight text-white lg:px-5 lg:py-5 lg:text-[15px] ${facts.length % 2 && i === facts.length - 1 ? "max-lg:col-span-2" : ""}`}>
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} /></span>{t}
-              </li>
-            ))}
-          </ul>
-        )}
-        <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
           {reviews.map((r, i) => (
             <li key={i} className={`flex w-[84%] shrink-0 snap-center flex-col justify-between gap-7 rounded-[22px] bg-white p-6 ring-1 ring-rule md:w-auto lg:p-8 ${real.length ? "" : "border-2 border-dashed border-rule ring-0"}`}>
               <div>
@@ -228,7 +214,7 @@ const TRUST_SLOTS = [
 ];
 
 /** The trust band under the banner: each place the company is rated or accredited, side by side. */
-function Trusted({ settings }: { settings: SiteSettings }) {
+export function Trusted({ settings }: { settings: SiteSettings }) {
   const facts = (settings.highlights || []).filter((t) => /gaf|bbb/i.test(t)).map((t) => ({ name: t.split(" ")[0], line: "", strong: t, pending: false, badge: true }));
   const real = (settings.trust || []).map((t) => ({ ...t, pending: false }));
   const items: { name: string; line: string; strong: string; pending: boolean; badge?: boolean; href?: string }[] = [...(real.length ? real : TRUST_SLOTS), ...facts];

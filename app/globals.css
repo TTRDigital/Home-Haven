@@ -173,5 +173,6 @@ details > summary::-webkit-details-marker { display: none; }
 .v5 .btn-ghost, .v5 .btn-glass, .v5 .btn-white { box-shadow: none; }
 .v5 .btn { border-radius: 10px; box-shadow: none; }
 .v5 .statement { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem); line-height: 1.32; }
-@media (min-width: 1024px) { .v5 .section { padding-block: 104px; } }
+@media (min-width: 1024px) { .v5 .section { padding-block: 88px; } .v4 .section { padding-block: 96px; } }
+@media (max-width: 1023px) { .v4 .section, .v5 .section { padding-block: 52px; } }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }

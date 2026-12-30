@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
-import { getPage } from "@/lib/content";
 import { galleryPhotos, pagePhoto } from "@/lib/photos";
 import { telHref } from "@/lib/site";
 import { GAF } from "@/content/updates";
@@ -9,11 +8,11 @@ import { Img } from "@/components/ui/Img";
 import { Icon } from "@/components/ui/Icon";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
-import { Dash, delay, is, layoutOf } from "@/components/page/Sections";
+import { Dash, delay, layoutOf } from "@/components/page/Sections";
 import { homeWhy, serviceCards, type Card } from "@/components/page/PageView";
-import { plainHeading } from "@/components/v2/V2PageView";
-import { V5Certified, V5FaqTeaser, V5Offers, V5Section } from "./V5Sections";
+import { V5Certified, V5Offers, V5Section } from "./V5Sections";
 import { Mosaic } from "./Mosaic";
+import { Trusted } from "@/components/v4/V4PageView";
 import { ServiceExplorer } from "./ServiceExplorer";
 
 /**
@@ -41,8 +40,6 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
   const photo = page.heroImage || pagePhoto();
   const services = await serviceCards(settings, v5href);
   const why = home ? await homeWhy() : undefined;
-  const faqPage = home ? await getPage("/faq-1") : undefined;
-  const faq = faqPage?.sections.flatMap((s) => s.atoms).find(is("faq"));
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
   const cut = closing < 0 ? sections.length : closing;
   let lists = 0;
@@ -57,15 +54,15 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
   return (
     <div className="v5">
       {home ? <HomeHero lead={lead} image={photo} settings={settings} /> : <PageHero lead={lead} image={photo} label={label} settings={settings} />}
-      <Facts items={settings.highlights || []} />
+      {home ? <Trusted settings={settings} /> : <Facts items={settings.highlights || []} />}
       {explorer && <ServiceExplorer items={services.cards} head={head} />}
       {sections.slice(0, cut).map(view)}
-      {badge && (home || roofing) && <V5Certified title={badge} text={GAF} settings={settings} joined={home} />}
-      {(home || page.path === "/new-page") && <V5Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
+      {badge && roofing && <V5Certified title={badge} text={GAF} settings={settings} />}
+      {page.path === "/new-page" && <V5Offers items={(settings.offers || []).slice(0, 1)} settings={settings} />}
       {why && <V5Section s={why} ctx={{ settings, photo, index: 0 }} />}
       {home && <GalleryBlock />}
-      {(home || page.path === "/contact-5") && <Towns settings={settings} />}
-      {home && faq && faqPage && <V5FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v5href("/faq-1")} />}
+      {home && <V5Offers items={settings.offers || []} settings={settings} />}
+      {page.path === "/contact-5" && <Towns settings={settings} />}
       {!explorer && <More label={services.label} cards={services.cards.filter((c) => c.href !== here)} />}
       {sections.slice(cut).map(view)}
     </div>
