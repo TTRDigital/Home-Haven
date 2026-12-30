@@ -171,4 +171,7 @@ details > summary::-webkit-details-marker { display: none; }
 /* ---- Fifth version (/v5): a second dark option. Charcoal instead of navy, warm light sections. ---- */
 .v5 { --color-night: #0e0f11; --color-coal: #17191c; --color-ink: #121416; --color-paper: #f5f2ec; --color-tint: #ebe6dd; --color-rule: #ddd6ca; }
 .v5 .btn-ghost, .v5 .btn-glass, .v5 .btn-white { box-shadow: none; }
+.v5 .btn { border-radius: 10px; box-shadow: none; }
+.v5 .statement { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem); line-height: 1.32; }
+@media (min-width: 1024px) { .v5 .section { padding-block: 104px; } }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }

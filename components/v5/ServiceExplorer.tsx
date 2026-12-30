@@ -18,7 +18,7 @@ export function ServiceExplorer({ items, head }: { items: ExplorerItem[]; head: 
   const cur = items[active] || items[0];
   if (!cur) return null;
   return (
-    <section className="on-dark section overflow-hidden bg-coal">
+    <section className="on-dark section overflow-hidden bg-night">
       <div className="wrap">
         {head}
         {/* Desktop */}
@@ -34,13 +34,13 @@ export function ServiceExplorer({ items, head }: { items: ExplorerItem[]; head: 
               </li>
             ))}
           </ul>
-          <div className="relative isolate min-h-[520px] overflow-hidden rounded-[26px] bg-night ring-1 ring-white/10">
+          <div className="relative isolate min-h-[500px] overflow-hidden rounded-[16px] bg-coal ring-1 ring-white/10">
             {items.map((it, i) => it.photo && (
               <div key={it.href} className={`absolute inset-0 -z-10 transition-all duration-700 ${i === active ? "scale-100 opacity-100" : "scale-105 opacity-0"}`} aria-hidden="true">
                 <Img image={{ ...it.photo, alt: "" }} fill sizes="(min-width: 1024px) 700px, 10vw" className="object-cover" />
               </div>
             ))}
-            {!cur.photo && <span aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-96 w-96 rounded-full bg-accent/30 blur-3xl" />}
+            
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/50 to-transparent" />
             <div key={active} className="fade-up absolute inset-x-0 bottom-0 p-10">
               <span className="mb-4 block h-1 w-12 rounded-full bg-accent" aria-hidden="true" />
@@ -53,8 +53,8 @@ export function ServiceExplorer({ items, head }: { items: ExplorerItem[]; head: 
         <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] md:-mx-10 md:px-10 lg:hidden [&::-webkit-scrollbar]:hidden">
           {items.map((it, i) => (
             <li key={it.href} className="w-[78%] shrink-0 snap-start sm:w-[46%]">
-              <Link href={it.href} className="relative isolate flex h-[340px] flex-col justify-end overflow-hidden rounded-[22px] bg-night p-6 ring-1 ring-white/10">
-                {it.photo ? <Img image={{ ...it.photo, alt: "" }} fill sizes="(min-width: 640px) 46vw, 50vw" className="-z-20 object-cover" /> : <span aria-hidden="true" className="absolute -right-16 -top-16 -z-20 h-56 w-56 rounded-full bg-accent/30 blur-3xl" />}
+              <Link href={it.href} className="relative isolate flex h-[300px] flex-col justify-end overflow-hidden rounded-[16px] bg-coal p-5 ring-1 ring-white/10">
+                {it.photo ? <Img image={{ ...it.photo, alt: "" }} fill sizes="(min-width: 640px) 46vw, 50vw" className="-z-20 object-cover" /> : null}
                 <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/55 to-night/5" />
                 <span className="absolute left-6 top-6 font-serif text-[12px] font-semibold tracking-[0.1em] text-white/80" aria-hidden="true">{two(i + 1)} / {two(items.length)}</span>
                 <span className="mb-3 block h-1 w-9 rounded-full bg-accent" aria-hidden="true" />

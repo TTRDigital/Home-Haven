@@ -9,9 +9,11 @@ import { Img } from "@/components/ui/Img";
 import { Icon } from "@/components/ui/Icon";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 import { Accent } from "@/components/page/Accent";
-import { Dash, SectionView, delay, is, layoutOf } from "@/components/page/Sections";
-import { Gallery, Offers, homeWhy, serviceCards, type Card } from "@/components/page/PageView";
-import { Certified, FaqTeaser, plainHeading } from "@/components/v2/V2PageView";
+import { Dash, delay, is, layoutOf } from "@/components/page/Sections";
+import { homeWhy, serviceCards, type Card } from "@/components/page/PageView";
+import { plainHeading } from "@/components/v2/V2PageView";
+import { V5Certified, V5FaqTeaser, V5Offers, V5Section } from "./V5Sections";
+import { Mosaic } from "./Mosaic";
 import { ServiceExplorer } from "./ServiceExplorer";
 
 /**
@@ -44,7 +46,7 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
   const closing = sections.findIndex((s) => layoutOf(s) === "cta");
   const cut = closing < 0 ? sections.length : closing;
   let lists = 0;
-  const view = (s: Section) => <SectionView key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
+  const view = (s: Section) => <V5Section key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />;
   const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
   const badge = (settings.highlights || []).find((t) => /gaf/i.test(t));
   const roofing = /^\/(new-page$|roof-repairs$|roofing-)/.test(page.path);
@@ -58,19 +60,19 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
       <Facts items={settings.highlights || []} />
       {explorer && <ServiceExplorer items={services.cards} head={head} />}
       {sections.slice(0, cut).map(view)}
-      {badge && (home || roofing) && <Certified title={badge} text={GAF} settings={settings} />}
-      {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
-      {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
-      {home && <Gallery images={galleryPhotos()} />}
-      {home && <Towns settings={settings} />}
-      {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v5href("/faq-1")} />}
+      {badge && (home || roofing) && <V5Certified title={badge} text={GAF} settings={settings} joined={home} />}
+      {(home || page.path === "/new-page") && <V5Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
+      {why && <V5Section s={why} ctx={{ settings, photo, index: 0 }} />}
+      {home && <GalleryBlock />}
+      {(home || page.path === "/contact-5") && <Towns settings={settings} />}
+      {home && faq && faqPage && <V5FaqTeaser faq={faq} title={plainHeading(faqPage)} href={v5href("/faq-1")} />}
       {!explorer && <More label={services.label} cards={services.cards.filter((c) => c.href !== here)} />}
       {sections.slice(cut).map(view)}
     </div>
   );
 }
 
-/** Home banner: the headline and buttons on the left; four services as a block of photos on the right. */
+/** Home banner: the headline and buttons on the left; four services as an even block of photos on the right. */
 function HomeHero({ lead, cards, settings }: { lead: Atom[]; cards: Card[]; settings: SiteSettings }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
@@ -78,26 +80,27 @@ function HomeHero({ lead, cards, settings }: { lead: Atom[]; cards: Card[]; sett
   // Roofing first, then three other kinds of work
   const pick = [shown[0], ...shown.slice(1).filter((c) => !/roof/i.test(c.title))].filter(Boolean).slice(0, 4);
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-night">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 -z-10 h-[560px] w-[560px] rounded-full bg-accent/20 blur-[130px]" />
-      <div className="wrap grid items-center gap-10 pb-12 pt-28 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-14 lg:pb-20 lg:pt-36">
-        <div>
+    <section className="on-dark bg-night">
+      <div className="wrap grid items-center gap-9 pb-10 pt-28 lg:grid-cols-12 lg:gap-14 lg:pb-20 lg:pt-40">
+        <div className="lg:col-span-6">
           {settings.tagline && <p className="eyebrow rise !text-white" style={delay(60)}>{settings.tagline}</p>}
-          {h1 && <h1 className="h1 rise mt-6 !text-[clamp(2.9rem,6.4vw,6rem)] !leading-[1]" style={delay(160)}><Accent text={h1.text} /></h1>}
-          {text && <div className="lede rise mt-6 max-w-[560px]" style={delay(260)}><RichText value={text.body} /></div>}
-          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={delay(340)}>
+          {h1 && <h1 className="h1 rise mt-5 !text-[clamp(2.7rem,5.6vw,5.2rem)] !leading-[1.02] lg:mt-6" style={delay(160)}><Accent text={h1.text} /></h1>}
+          {text && <div className="lede rise mt-5 max-w-[540px] lg:mt-6" style={delay(260)}><RichText value={text.body} /></div>}
+          <div className="rise mt-7 grid gap-3 sm:flex lg:mt-9" style={delay(340)}>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn group">{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
           </div>
         </div>
-        <ul className="rise grid grid-cols-2 gap-3 lg:gap-4" style={delay(240)}>
+        <ul className="rise grid grid-cols-2 gap-2.5 lg:col-span-6 lg:gap-4" style={delay(240)}>
           {pick.map((c, i) => (
-            <li key={c.href} className={i % 3 === 0 ? "lg:translate-y-6" : ""}>
-              <Link href={c.href} className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-[20px] p-4 ring-1 ring-white/10 lg:rounded-[26px] lg:p-6 ${i % 3 === 0 ? "h-[170px] lg:h-[300px]" : "h-[170px] lg:h-[240px]"}`}>
-                {c.photo && <Img image={{ ...c.photo, alt: "" }} fill priority={i < 2} sizes="(min-width: 1024px) 330px, 34vw" className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" />}
-                <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night/95 via-night/30 to-transparent" />
-                <span className="mb-2 block h-1 w-8 rounded-full bg-accent transition-all duration-500 group-hover:w-14" aria-hidden="true" />
-                <span className="font-serif text-[1.05rem] font-semibold leading-tight tracking-[-0.02em] text-white lg:text-[1.4rem]">{c.title}</span>
+            <li key={c.href}>
+              <Link href={c.href} className="group relative isolate flex h-[150px] flex-col justify-end overflow-hidden rounded-[14px] p-4 sm:h-[220px] lg:h-[250px] lg:rounded-[16px] lg:p-6">
+                {c.photo && <Img image={{ ...c.photo, alt: "" }} fill priority={i < 2} sizes="(min-width: 1024px) 330px, 34vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
+                <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night/95 via-night/25 to-transparent" />
+                <span className="flex items-end justify-between gap-3">
+                  <span className="font-serif text-[1.02rem] font-semibold leading-tight tracking-[-0.02em] text-white lg:text-[1.35rem]">{c.title}</span>
+                  <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:translate-x-1 lg:grid"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
+                </span>
               </Link>
             </li>
           ))}
@@ -107,26 +110,22 @@ function HomeHero({ lead, cards, settings }: { lead: Atom[]; cards: Card[]; sett
   );
 }
 
-/** Other pages: the words on the dark half, the page's photo on the other half with a slanted edge. */
+/** Other pages: the words on the dark half, the page's photo filling the other half. */
 function PageHero({ lead, image, label, settings }: { lead: Atom[]; image: ImgT | null; label: string; settings: SiteSettings }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
   const sub = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level !== 1);
   const text = lead.find((a): a is TextAtom => a._type === "rt");
   return (
     <section className="on-dark relative isolate overflow-hidden bg-night">
-      {image && (
-        <div className="absolute inset-0 -z-20 lg:left-[46%] lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
-          <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 60vw" className="hero-zoom object-cover" />
-        </div>
-      )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/85 lg:bg-transparent lg:bg-gradient-to-r lg:from-night lg:via-night lg:via-45% lg:to-night/10" />
-      <div className="wrap pb-14 pt-32 lg:pb-24 lg:pt-44">
-        <div className="max-w-[620px]">
+      {image && <div className="absolute inset-0 -z-20 lg:left-1/2"><Img image={image} fill priority sizes="(max-width: 767px) 60vw, 60vw" className="object-cover" /></div>}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-night/88 lg:bg-transparent lg:bg-gradient-to-r lg:from-night lg:from-50% lg:via-night/50 lg:via-[62%] lg:to-transparent" />
+      <div className="wrap pb-12 pt-28 lg:pb-24 lg:pt-44">
+        <div className="lg:max-w-[46%]">
           {label && <p className="eyebrow rise !text-white" style={delay(60)}>{label}</p>}
-          {h1 && <h1 className="h1 rise mt-6 !text-[clamp(2.5rem,5vw,4.6rem)] !leading-[1.02]" style={delay(160)}><Accent text={h1.text} /></h1>}
-          {sub && <h2 className="rise mt-5 font-serif text-[1.3rem] leading-snug text-white md:text-[1.55rem]" style={delay(240)}>{sub.text}</h2>}
-          {text && <div className="lede rise mt-6" style={delay(300)}><RichText value={text.body} /></div>}
-          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row" style={delay(380)}>
+          {h1 && <h1 className="h1 rise mt-5 !text-[clamp(2.3rem,4.6vw,4.2rem)] !leading-[1.04] lg:mt-6" style={delay(160)}><Accent text={h1.text} /></h1>}
+          {sub && <h2 className="rise mt-4 font-serif text-[1.2rem] font-medium leading-snug text-white lg:mt-5 lg:text-[1.45rem]" style={delay(240)}>{sub.text}</h2>}
+          {text && <div className="lede rise mt-5 lg:mt-6" style={delay(300)}><RichText value={text.body} /></div>}
+          <div className="rise mt-7 grid gap-3 sm:flex lg:mt-9" style={delay(380)}>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn">{settings.headerCta.label}</QuoteButton>
             <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
           </div>
@@ -136,19 +135,30 @@ function PageHero({ lead, image, label, settings }: { lead: Atom[]; image: ImgT 
   );
 }
 
-/** The confirmed facts as one moving line. */
+/** The confirmed facts as one even row of ticked cells. */
 function Facts({ items }: { items: string[] }) {
   if (!items.length) return null;
-  const row = (hidden: boolean) => (
-    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {[...items, ...items].map((t, i) => (
-        <li key={i} className="flex items-center gap-3 whitespace-nowrap px-6 font-serif text-[14.5px] font-semibold uppercase tracking-[0.08em] text-onaccent md:px-9 md:text-[16px]">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-accent"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></span>{t}
-        </li>
-      ))}
-    </ul>
+  return (
+    <div className="on-dark border-y border-white/10 bg-coal">
+      <ul className="wrap grid grid-cols-2 !px-0 md:!px-10 lg:grid-cols-5">
+        {items.map((t, i) => (
+          <li key={t} className={`flex items-center gap-3 border-white/10 px-5 py-4 font-serif text-[13.5px] font-semibold leading-tight text-white lg:justify-center lg:border-l lg:px-4 lg:py-6 lg:text-[14.5px] lg:last:border-r ${i % 2 ? "max-lg:border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${items.length % 2 && i === items.length - 1 ? "max-lg:col-span-2" : ""}`}>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></span>{t}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
-  return <div className="overflow-hidden bg-accent py-4"><div className="marquee" style={{ "--dur": "38s" } as React.CSSProperties}>{row(false)}{row(true)}</div></div>;
+}
+
+function GalleryBlock() {
+  const images = galleryPhotos();
+  if (images.length < 3) return null;
+  return (
+    <section className="section bg-paper">
+      <div className="wrap"><Dash /><h2 className="h2" data-reveal="">Gallery</h2><Mosaic images={images} /></div>
+    </section>
+  );
 }
 
 /** The area served, large, with the town pages as a list of links in columns. */
@@ -175,11 +185,11 @@ function Towns({ settings }: { settings: SiteSettings }) {
 function More({ label, cards }: { label: string; cards: Card[] }) {
   if (!cards.length) return null;
   return (
-    <section className="on-dark border-t border-white/10 bg-coal py-12 lg:py-16">
+    <section className="on-dark border-t border-white/10 bg-night py-10 lg:py-14">
       <div className="wrap flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-12">
         <h2 className="h3 shrink-0 !text-white">{label}</h2>
         <ul className="flex flex-wrap gap-2.5">
-          {cards.map((c) => <li key={c.href}><Link href={c.href} className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-5 py-2.5 font-serif text-[14.5px] font-semibold text-white transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-onaccent">{c.title}</Link></li>)}
+          {cards.map((c) => <li key={c.href}><Link href={c.href} className="inline-flex items-center rounded-[10px] border border-white/20 bg-white/5 px-5 py-2.5 font-serif text-[14.5px] font-semibold text-white transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-onaccent">{c.title}</Link></li>)}
         </ul>
       </div>
     </section>
