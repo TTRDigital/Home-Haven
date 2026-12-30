@@ -56,7 +56,7 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
 
   return (
     <div className="v5">
-      {home ? <HomeHero lead={lead} cards={services.cards} settings={settings} /> : <PageHero lead={lead} image={photo} label={label} settings={settings} />}
+      {home ? <HomeHero lead={lead} image={photo} settings={settings} /> : <PageHero lead={lead} image={photo} label={label} settings={settings} />}
       <Facts items={settings.highlights || []} />
       {explorer && <ServiceExplorer items={services.cards} head={head} />}
       {sections.slice(0, cut).map(view)}
@@ -72,39 +72,20 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
   );
 }
 
-/** Home banner: the headline and buttons on the left; four services as an even block of photos on the right. */
-function HomeHero({ lead, cards, settings }: { lead: Atom[]; cards: Card[]; settings: SiteSettings }) {
+/** Home banner, after the Alpha Hardscapes one: a full-screen photo, a dash, the headline and two round buttons. Centred on phones. */
+function HomeHero({ lead, image, settings }: { lead: Atom[]; image: ImgT | null; settings: SiteSettings }) {
   const h1 = lead.find((a): a is HeadingAtom => a._type === "hdg" && a.level === 1);
-  const text = lead.find((a): a is TextAtom => a._type === "rt");
-  const shown = cards.filter((c) => c.photo);
-  // Roofing first, then three other kinds of work
-  const pick = [shown[0], ...shown.slice(1).filter((c) => !/roof/i.test(c.title))].filter(Boolean).slice(0, 4);
   return (
-    <section className="on-dark bg-night">
-      <div className="wrap grid items-center gap-9 pb-10 pt-28 lg:grid-cols-12 lg:gap-14 lg:pb-20 lg:pt-40">
-        <div className="lg:col-span-6">
-          {settings.tagline && <p className="eyebrow rise !text-white" style={delay(60)}>{settings.tagline}</p>}
-          {h1 && <h1 className="h1 rise mt-5 !text-[clamp(2.7rem,5.6vw,5.2rem)] !leading-[1.02] lg:mt-6" style={delay(160)}><Accent text={h1.text} /></h1>}
-          {text && <div className="lede rise mt-5 max-w-[540px] lg:mt-6" style={delay(260)}><RichText value={text.body} /></div>}
-          <div className="rise mt-7 grid gap-3 sm:flex lg:mt-9" style={delay(340)}>
-            <QuoteButton formKey={settings.headerCta.formKey} className="btn group">{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></QuoteButton>
-            <a href={telHref(settings.phoneE164)} className="btn btn-glass"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
-          </div>
+    <section className="on-dark relative isolate flex min-h-[88svh] items-center overflow-hidden bg-night lg:min-h-[92svh]">
+      {image && <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 100vw" className="hero-zoom -z-20 object-cover" />}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-night/70 via-night/45 to-night/75 lg:bg-gradient-to-r lg:from-night/80 lg:via-night/45 lg:to-night/10" />
+      <div className="wrap pb-24 pt-32 text-center lg:pb-20 lg:pt-36 lg:text-left">
+        <span aria-hidden="true" className="rise mx-auto block h-1.5 w-14 rounded-full bg-accent lg:mx-0" style={delay(60)} />
+        {h1 && <h1 className="h1 rise mx-auto mt-7 max-w-[900px] !text-[clamp(2.9rem,7vw,6rem)] !leading-[1.02] lg:mx-0" style={delay(160)}>{h1.text}</h1>}
+        <div className="rise mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start" style={delay(300)}>
+          <QuoteButton formKey={settings.headerCta.formKey} className="btn group !h-[58px] !rounded-full !px-9 !text-[13.5px]">{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></QuoteButton>
+          <a href={telHref(settings.phoneE164)} className="btn btn-glass !h-[58px] !rounded-full !px-9 !text-[13.5px]"><Icon name="phone" className="h-4 w-4" />{settings.phone}</a>
         </div>
-        <ul className="rise grid grid-cols-2 gap-2.5 lg:col-span-6 lg:gap-4" style={delay(240)}>
-          {pick.map((c, i) => (
-            <li key={c.href}>
-              <Link href={c.href} className="group relative isolate flex h-[150px] flex-col justify-end overflow-hidden rounded-[14px] p-4 sm:h-[220px] lg:h-[250px] lg:rounded-[16px] lg:p-6">
-                {c.photo && <Img image={{ ...c.photo, alt: "" }} fill priority={i < 2} sizes="(min-width: 1024px) 330px, 34vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />}
-                <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night/95 via-night/25 to-transparent" />
-                <span className="flex items-end justify-between gap-3">
-                  <span className="font-serif text-[1.02rem] font-semibold leading-tight tracking-[-0.02em] text-white lg:text-[1.35rem]">{c.title}</span>
-                  <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-onaccent transition-transform duration-300 group-hover:translate-x-1 lg:grid"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

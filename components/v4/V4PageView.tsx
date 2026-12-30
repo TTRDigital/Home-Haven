@@ -65,7 +65,7 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
       {(home || page.path === "/new-page") && <Offers items={(settings.offers || []).slice(0, home ? 9 : 1)} settings={settings} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
       {!grid && <ServiceGrid label={services.label} cards={services.cards.filter((c) => c.href !== here)} compact />}
-      {home && process && <SectionView s={process} ctx={{ settings, photo, index: 0 }} />}
+      {home && process && <Steps s={process} />}
       {home && <Work settings={settings} />}
       {home && <Trust settings={settings} />}
       {(home || page.path === "/contact-5") && <Area settings={settings} />}
@@ -247,6 +247,40 @@ function Trusted({ settings }: { settings: SiteSettings }) {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/** The process as a numbered line: circles joined by a line that warms to red, a card under each. */
+function Steps({ s }: { s: Section }) {
+  const h = s.atoms.find(is("hdg"));
+  const intro = s.atoms.find(is("rt"));
+  const boxes = s.atoms.filter(is("box"));
+  const n = boxes.length;
+  return (
+    <section className="section bg-white">
+      <div className="wrap">
+        <div className="mx-auto max-w-[760px] text-center">
+          {h && <h2 className="h2" data-reveal=""><Accent text={h.text} /></h2>}
+          {intro && <div className="lede mt-5" data-reveal="" style={delay(80)}><RichText value={intro.body} /></div>}
+        </div>
+          <div role="list" className={`mt-10 grid gap-4 lg:mt-16 lg:gap-5 ${n === 3 ? "lg:grid-cols-3" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+            {boxes.map((b, i) => {
+              const last = i === n - 1;
+              return (
+                <div key={b._key} role="listitem" className="relative flex gap-4 lg:block" data-reveal="" style={delay(i * 90)}>
+                  {!last && <span aria-hidden="true" className="absolute left-[calc(50%+34px)] right-[calc(-50%+34px-1.25rem)] top-[23px] hidden h-[3px] rounded-full lg:block" style={{ background: `linear-gradient(90deg, color-mix(in srgb, var(--color-night) ${100 - (i * 100) / (n - 1)}%, var(--color-accent)), color-mix(in srgb, var(--color-night) ${100 - ((i + 1) * 100) / (n - 1)}%, var(--color-accent)))` }} />}
+                  {!last && <span aria-hidden="true" className="absolute bottom-[-1rem] left-[23px] top-12 w-[3px] rounded-full bg-rule lg:hidden" />}
+                  <span className={`relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full font-serif text-[17px] font-bold shadow-[0_0_0_6px_#fff,0_10px_24px_-8px_rgb(0_0_0/0.35)] lg:mx-auto ${last ? "bg-accent text-onaccent" : "bg-night text-white"}`}>{i + 1}</span>
+                  <div className="flex-1 rounded-[20px] border border-rule bg-white p-5 lg:mt-7 lg:h-[calc(100%-76px)] lg:p-6">
+                    <h3 className="font-serif text-[1.12rem] font-bold leading-snug tracking-[-0.015em] text-ink">{b.title}</h3>
+                    <div className="mt-2.5 text-[15px] leading-[1.65] text-body">{b.body ? <RichText value={b.body} /> : b.text ? <p>{b.text}</p> : null}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
       </div>
     </section>
   );
