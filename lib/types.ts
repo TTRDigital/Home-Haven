@@ -101,6 +101,8 @@ export type SiteSettings = {
   towns?: NavItem[];
   /** Real customer reviews, word for word, with the reviewer's name and where it was posted. */
   reviews?: { name: string; text: string; source?: string }[];
+  /** Where the company is rated or accredited: the source, and the two lines under it. Only confirmed figures. */
+  trust?: { name: string; line: string; strong: string; href?: string }[];
   /** Before-and-after photo pairs of real jobs. */
   beforeAfter?: { before: Img; after: Img; caption?: string }[];
   /** The line under the logo in the footer (the live site's). */

@@ -58,6 +58,7 @@ export async function V4PageView({ page, settings }: { page: Page; settings: Sit
     <div className="v2 v4">
       <Hero lead={lead} image={photo} label={label} names={services.cards.map((c) => c.title)} settings={settings} home={home} />
       <Highlights items={settings.highlights || []} />
+      {home && <Trusted settings={settings} />}
       {grid && <ServiceGrid label={services.label} cards={services.cards} />}
       {sections.slice(0, cut).map(view)}
       {badge && (home || roofing) && <Certified title={badge} text={GAF} settings={settings} />}
@@ -212,6 +213,37 @@ function Trust({ settings }: { settings: SiteSettings }) {
                 <p className={`mt-5 text-[16px] leading-[1.7] ${real.length ? "text-ink" : "text-soft"}`}>{r.text}</p>
               </div>
               <p className="font-serif text-[15px] font-semibold text-ink">{r.name}{r.source && <span className="ml-2 font-sans text-[13px] font-normal text-soft">{r.source}</span>}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Figures that still need the client's real numbers. Shown dashed, never as if they were real. */
+const TRUST_SLOTS = [
+  { name: "Google", line: "Rating to be added", strong: "Google Reviews", pending: true },
+  { name: "Angi", line: "Rating to be added", strong: "Angi Reviews", pending: true },
+];
+
+/** The trust band under the banner: each place the company is rated or accredited, side by side. */
+function Trusted({ settings }: { settings: SiteSettings }) {
+  const facts = (settings.highlights || []).filter((t) => /gaf|bbb/i.test(t)).map((t) => ({ name: t.split(" ")[0], line: "", strong: t, pending: false, badge: true }));
+  const real = (settings.trust || []).map((t) => ({ ...t, pending: false }));
+  const items: { name: string; line: string; strong: string; pending: boolean; badge?: boolean }[] = [...(real.length ? real : TRUST_SLOTS), ...facts];
+  if (!items.length) return null;
+  return (
+    <section className="bg-paper py-12 lg:py-16">
+      <div className="wrap">
+        <h2 className="text-center font-serif text-[1.35rem] font-semibold tracking-[-0.02em] text-ink lg:text-[1.6rem]">Trusted by {settings.areaServed[0]} Homeowners</h2>
+        <ul className="mt-7 grid grid-cols-2 gap-y-7 lg:mt-9 lg:grid-cols-4">
+          {items.map((t, i) => (
+            <li key={t.name} className={`flex flex-col items-center px-3 text-center lg:border-l lg:border-rule lg:px-6 lg:first:border-l-0 ${i % 2 ? "max-lg:border-l max-lg:border-rule" : ""}`}>
+              <p className={`font-serif text-[1.7rem] font-bold leading-none tracking-[-0.03em] lg:text-[2.1rem] ${t.pending ? "text-soft" : "text-ink"}`}>{t.name}</p>
+              {t.badge ? <p aria-hidden="true" className="mt-2 grid h-6 w-6 place-items-center rounded-full bg-accent text-onaccent"><Icon name="check" className="h-3 w-3" strokeWidth={3} /></p> : <p aria-hidden="true" className={`mt-2 flex gap-0.5 ${t.pending ? "text-rule" : "text-accent"}`}>{[0, 1, 2, 3, 4].map((k) => <svg key={k} viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>)}</p>}
+              {t.line ? <p className={`mt-3 text-[14px] leading-snug ${t.pending ? "italic text-soft" : "text-body"}`}>{t.line}</p> : <span className="mt-3 block" />}
+              <p className="text-[14.5px] font-bold leading-snug text-ink">{t.strong}</p>
             </li>
           ))}
         </ul>
