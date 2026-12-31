@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewWidget } from "@/components/reviews/ReviewWidget";
 import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
@@ -190,7 +191,14 @@ function Trust({ settings }: { settings: SiteSettings }) {
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">Reviews</h2>
-        <GoogleReviews tone="light" profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        {settings.google.widgetId ? (
+          <>
+            <ReviewWidget id={settings.google.widgetId} title="Reviews" />
+            <div className="mt-7"><a href={settings.google.profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-ghost">See all reviews on Google</a></div>
+          </>
+        ) : (
+          <GoogleReviews tone="light" profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        )}
       </div>
     </section>
   );
