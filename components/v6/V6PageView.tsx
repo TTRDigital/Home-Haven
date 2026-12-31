@@ -13,7 +13,7 @@ import { delay, is, layoutOf, two } from "@/components/page/Sections";
 import { homeWhy, serviceCards, type Card } from "@/components/page/PageView";
 import { plainHeading } from "@/components/v2/V2PageView";
 import { BeforeAfter, type Pair } from "@/components/v4/BeforeAfter";
-import { FaqRows, V5Certified, V5Offers, V5Section } from "@/components/v5/V5Sections";
+import { FaqRows, V5Certified, V5Section } from "@/components/v5/V5Sections";
 
 /**
  * Sixth version of every page (under /v6), laid out after the Pineda's Roofing site the client's
@@ -70,12 +70,12 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
         <Band items={(settings.highlights || []).filter((t) => !/gaf|bbb/i.test(t))} why={why} />
         {about && <About s={about} why={why} settings={settings} />}
         <Services label={services.label} cards={services.cards} />
+        <OfferBands items={settings.offers || []} settings={settings} />
         <Feature cards={services.cards.filter((c) => /roof/i.test(c.title)).slice(0, 2)} more={about?.atoms.find(is("btn"))?.label} />
         {why && <Why s={why} />}
         {process && <Steps s={process} />}
         <Work settings={settings} />
         <Reviews settings={settings} />
-        <V5Offers items={settings.offers || []} settings={settings} />
         <Area settings={settings} />
         {faq && faqPage && <Faq faq={faq} title={plainHeading(faqPage)} href={v6href("/faq-1")} settings={settings} />}
         {cta && <Request s={cta} settings={settings} />}
@@ -113,7 +113,7 @@ function Hero({ lead, image, label, settings, home }: { lead: Atom[]; image: Img
     <section className="on-dark relative isolate overflow-hidden bg-night">
       {image && <Img image={image} fill priority sizes="(max-width: 767px) 60vw, 100vw" className="-z-20 object-cover" />}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-night/95 via-night/80 to-night/45" />
-      <div className={`wrap pt-28 lg:pt-40 ${home ? "pb-12 lg:pb-20" : "pb-12 lg:pb-20"}`}>
+      <div className={`wrap ${home ? "py-14 lg:py-24" : "py-12 lg:py-20"}`}>
         <div className="max-w-[640px]">
           <p className="rise flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-sand" style={delay(60)}><span aria-hidden="true" className="h-[2px] w-8 bg-accent" />{label}</p>
           {h1 && <h1 className={`h1 rise mt-5 ${home ? "!text-[clamp(2.8rem,6vw,5rem)]" : "!text-[clamp(2.4rem,4.6vw,4rem)]"}`} style={delay(140)}>{h1.text}</h1>}
@@ -139,17 +139,23 @@ function Hero({ lead, image, label, settings, home }: { lead: Atom[]; image: Img
   );
 }
 
-/** The dark band of short facts under the banner. On the home page the years of experience (from the "Why choose" list) leads. */
+/** The dark band of short facts under the banner, each as a large word over a small label. On the home page the years of experience (from the "Why choose" list) leads. */
 function Band({ items, why }: { items: string[]; why?: Section }) {
   const years = why ? (why.atoms.find(is("list")) as ListAtom | undefined)?.items.map((it) => plainText(it.body as never)).find((t) => /\d+\+?\s*years/i.test(t)) : undefined;
-  const all = [...(years ? [years] : []), ...items];
+  const all = [...(years ? [years] : []), ...items].slice(0, 4);
   if (!all.length) return null;
   return (
     <div className="on-dark border-t border-white/10 bg-night">
-      <ul className={`wrap grid grid-cols-2 !px-0 md:!px-10 ${all.length === 5 ? "lg:grid-cols-5" : all.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-        {all.map((t, i) => (
-          <li key={t} className={`flex items-center justify-center gap-2.5 border-white/10 px-4 py-4 text-center font-serif text-[13px] font-semibold uppercase leading-tight tracking-[0.04em] text-white lg:border-l lg:py-6 lg:text-[15px] lg:last:border-r ${i % 2 ? "max-lg:border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${all.length % 2 && i === all.length - 1 ? "max-lg:col-span-2" : ""}`}><Tick className="!h-5 !w-5" />{t}</li>
-        ))}
+      <ul className={`wrap grid grid-cols-2 !px-0 md:!px-10 ${all.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+        {all.map((t, i) => {
+          const [big, ...rest] = t.split(" ");
+          return (
+            <li key={t} className={`border-white/10 px-4 py-5 text-center lg:border-l lg:py-7 lg:last:border-r ${i % 2 ? "max-lg:border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${all.length % 2 && i === all.length - 1 ? "max-lg:col-span-2" : ""}`}>
+              <p className="font-serif text-[1.7rem] font-semibold leading-none text-sand lg:text-[2.2rem]">{big}</p>
+              <p className="mt-2 text-[10.5px] font-bold uppercase leading-tight tracking-[0.16em] text-white/70 lg:text-[11px]">{rest.join(" ")}</p>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -180,23 +186,26 @@ function About({ s, why, settings }: { s: Section; why?: Section; settings: Site
   );
 }
 
-/** Every service as a card: number, name, opening words, arrow. */
+const ICONS: [RegExp, string][] = [[/repair/i, "repair"], [/roof/i, "chimney"], [/siding/i, "wall"], [/window/i, "design"], [/gutter/i, "ruler"], [/deck/i, "deck"], [/bath|shower/i, "pool"], [/kitchen/i, "kitchen"]];
+const iconFor = (title: string) => (ICONS.find(([re]) => re.test(title)) || [null, "hammer"])[1];
+
+/** Every service as a card: icon, arrow, name and opening words. */
 function Services({ label, cards }: { label: string; cards: Card[] }) {
   if (!cards.length) return null;
   return (
-    <section className="section bg-paper">
+    <section className="section bg-white">
       <div className="wrap">
         <Head title={label} />
-        <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4 lg:gap-4">
+        <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-3 lg:gap-4">
           {cards.map((c, i) => (
-            <li key={c.href} data-reveal="" style={delay((i % 4) * 60)}>
-              <Link href={c.href} className="group flex h-full flex-col rounded-[10px] border border-rule bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_40px_-30px_rgb(15_17_21/0.5)] lg:p-6">
+            <li key={c.href} data-reveal="" style={delay((i % 3) * 60)}>
+              <Link href={c.href} className="group flex h-full flex-col rounded-[10px] border border-rule bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_40px_-30px_rgb(15_17_21/0.5)] lg:p-7">
                 <span className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-[8px] bg-night font-serif text-[14px] font-semibold text-white transition-colors duration-300 group-hover:bg-accent">{two(i + 1)}</span>
+                  <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-night text-white transition-colors duration-300 group-hover:bg-accent"><Icon name={iconFor(c.title)} className="h-5 w-5" /></span>
                   <Icon name="arrow" className="h-4 w-4 text-soft transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent" />
                 </span>
-                <span className="mt-5 font-serif text-[1.05rem] font-semibold uppercase leading-tight tracking-[0.01em] text-ink lg:text-[1.2rem]">{c.title}</span>
-                {c.text && <span className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-body lg:text-[14px]">{c.text}</span>}
+                <span className="mt-5 text-[1rem] font-bold leading-tight text-ink lg:text-[1.15rem]">{c.title}</span>
+                {c.text && <span className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-body lg:text-[14.5px]">{c.text}</span>}
               </Link>
             </li>
           ))}
@@ -206,11 +215,31 @@ function Services({ label, cards }: { label: string; cards: Card[] }) {
   );
 }
 
+/** The offers as dark bands: the offer's name, its words large, and the quote button on the right. */
+function OfferBands({ items, settings }: { items: { title: string; text: string }[]; settings: SiteSettings }) {
+  if (!items.length) return null;
+  return (
+    <section className="on-dark bg-night" style={{ backgroundImage: "radial-gradient(ellipse at 100% 50%, color-mix(in srgb, var(--color-accent) 38%, transparent), transparent 55%)" }}>
+      <ul className="wrap divide-y divide-white/10">
+        {items.map((o) => (
+          <li key={o.title} className="flex flex-col gap-5 py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:py-12">
+            <div>
+              <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand"><span aria-hidden="true" className="h-[2px] w-8 bg-accent" />{o.title}</p>
+              <p className="mt-3 max-w-[46rem] font-serif text-[1.6rem] font-semibold uppercase leading-[1.1] text-white lg:text-[2.2rem]">{o.text}</p>
+            </div>
+            <QuoteButton formKey={settings.headerCta.formKey} className="btn shrink-0 self-start lg:self-auto">{settings.headerCta.label}<Icon name="arrow" className="h-4 w-4" /></QuoteButton>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The two roofing services as large photo cards. */
 function Feature({ cards, more }: { cards: Card[]; more?: string }) {
   if (cards.length < 2) return null;
   return (
-    <section className="bg-paper pb-14 lg:pb-24">
+    <section className="section bg-paper">
       <ul className="wrap grid gap-3 lg:grid-cols-2 lg:gap-4">
         {cards.map((c) => (
           <li key={c.href}>
@@ -238,9 +267,9 @@ function Why({ s }: { s: Section }) {
     <section className="section on-dark bg-night">
       <div className="wrap">
         {h && <Head title={h.text} text={texts[0] && <RichText value={texts[0].body} />} dark />}
-        <ul className="mt-9 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-4">
+        <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4 lg:gap-4">
           {(list?.items || []).map((it, i) => (
-            <li key={it._key} className="rounded-[10px] border border-white/12 bg-coal p-5 lg:p-6" data-reveal="" style={delay((i % 4) * 60)}>
+            <li key={it._key} className="rounded-[10px] border border-white/12 bg-coal p-4 lg:p-6" data-reveal="" style={delay((i % 4) * 60)}>
               <Tick className="!h-9 !w-9 !rounded-[8px]" />
               <div className="mt-4 text-[15px] font-semibold leading-snug text-white"><RichText value={it.body} plain /></div>
             </li>

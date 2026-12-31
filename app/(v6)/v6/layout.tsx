@@ -1,5 +1,5 @@
 import { Oswald } from "next/font/google";
-import { Header } from "@/components/site/Header";
+import { V6Header } from "@/components/v6/V6Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileBar } from "@/components/site/MobileBar";
 import { Tracking } from "@/components/site/Tracking";
@@ -21,7 +21,7 @@ export default async function V6Layout({ children }: { children: React.ReactNode
     <div className={`v6 ${condensed.variable}`}>
       <QuoteProvider forms={settings.forms} heading={settings.popupHeading} phone={settings.phone}>
         <script dangerouslySetInnerHTML={{ __html: EARLY_QUOTE_SCRIPT }} />
-        <Header settings={settings} home="/v6" />
+        <V6Header settings={settings} />
         <main id="main">{children}</main>
         <Footer settings={settings} />
         <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
