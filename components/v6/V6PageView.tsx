@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewWidget } from "@/components/reviews/ReviewWidget";
 import { TRIAL_HERO, TRIAL_PAGE, TRIAL_PAIRS } from "@/components/v6/trial";
 import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, ListAtom, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
@@ -332,7 +333,16 @@ function Reviews({ settings }: { settings: SiteSettings }) {
     <section className="section on-dark bg-night">
       <div className="wrap">
         <Head title="Reviews" left dark />
-        <GoogleReviews tone="dark" cols={2} profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        {settings.google.widgetId ? (
+          <>
+            <ReviewWidget id={settings.google.widgetId} title="Reviews" />
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href={settings.google.profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-ghost">See all reviews on Google</a>
+            </div>
+          </>
+        ) : (
+          <GoogleReviews tone="dark" cols={2} profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        )}
       </div>
     </section>
   );
