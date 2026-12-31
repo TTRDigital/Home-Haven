@@ -12,7 +12,7 @@ import { Dash, delay, layoutOf } from "@/components/page/Sections";
 import { homeWhy, serviceCards, type Card } from "@/components/page/PageView";
 import { V5Certified, V5Offers, V5Section } from "./V5Sections";
 import { Mosaic } from "./Mosaic";
-import { Trusted } from "@/components/v4/V4PageView";
+import { Trusted, Work } from "@/components/v4/V4PageView";
 import { ServiceExplorer } from "./ServiceExplorer";
 
 /**
@@ -61,6 +61,7 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
       {page.path === "/new-page" && <V5Offers items={(settings.offers || []).slice(0, 1)} settings={settings} />}
       {why && <V5Section s={why} ctx={{ settings, photo, index: 0 }} />}
       {home && <GalleryBlock />}
+      {home && <Work settings={settings} />}
       {home && <V5Offers items={settings.offers || []} settings={settings} />}
       {page.path === "/contact-5" && <Towns settings={settings} />}
       {!explorer && <More label={services.label} cards={services.cards.filter((c) => c.href !== here)} />}

@@ -164,7 +164,7 @@ function Area({ settings }: { settings: SiteSettings }) {
  * Before and after, in place of the gallery. Until the client sends real pairs, the stand-in
  * photos are shown with a greyed copy as "before" so the layout can be judged.
  */
-function Work({ settings }: { settings: SiteSettings }) {
+export function Work({ settings }: { settings: SiteSettings }) {
   const real: Pair[] = settings.beforeAfter || [];
   const pairs: Pair[] = real.length ? real : galleryPhotos().slice(0, 3).map((im) => ({ before: { ...im, alt: "" }, after: im, placeholder: true }));
   if (!pairs.length) return null;
