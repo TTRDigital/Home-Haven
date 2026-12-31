@@ -176,3 +176,16 @@ details > summary::-webkit-details-marker { display: none; }
 @media (min-width: 1024px) { .v5 .section { padding-block: 88px; } .v4 .section { padding-block: 96px; } }
 @media (max-width: 1023px) { .v4 .section, .v5 .section { padding-block: 52px; } }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* ---- Sixth version (/v6): light pages, near-black bands, tall condensed capital headings, squared cards. ---- */
+.v6 { --font-serif: var(--font-v6), "Arial Narrow", sans-serif; --color-night: #0f1115; --color-coal: #181b21; --color-ink: #0f1115; --color-paper: #f4f5f7; --color-tint: #eceef1; --color-rule: #dfe2e7; }
+.v6 .h1, .v6 .h2 { text-transform: uppercase; font-weight: 600; letter-spacing: 0.005em; line-height: 1.05; }
+.v6 .h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); }
+.v6 .h3 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.01em; }
+.v6 .h1 em, .v6 .h2 em { background: none; padding: 0; margin: 0; }
+.v6 .btn { border-radius: 6px; box-shadow: none; font-family: var(--font-sans); font-weight: 800; letter-spacing: 0.1em; }
+.v6 .btn-dark { background: var(--color-night); color: #fff; }
+.v6 .btn-dark:hover { background: var(--color-accent); }
+.v6 .statement { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.6rem); line-height: 1.45; }
+@media (min-width: 1024px) { .v6 .section { padding-block: 88px; } }
+@media (max-width: 1023px) { .v6 .section { padding-block: 52px; } }
