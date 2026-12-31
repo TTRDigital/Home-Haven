@@ -71,7 +71,6 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
       <div className="v6">
         <Hero lead={lead} image={photo} label={settings.areaServed.join(" · ")} settings={settings} home />
         <Band items={(settings.highlights || []).filter((t) => !/gaf|bbb/i.test(t))} why={why} />
-        {about && <About s={about} why={why} settings={settings} />}
         <Services label={services.label} cards={services.cards} spare={pagePhoto()} />
         <OfferBands items={settings.offers || []} settings={settings} />
         <Feature cards={services.cards.filter((c) => /roof/i.test(c.title)).slice(0, 2)} more={about?.atoms.find(is("btn"))?.label} />
@@ -80,6 +79,7 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
         <Work settings={settings} />
         <Reviews settings={settings} />
         <Area settings={settings} />
+        {about && <About s={about} why={why} settings={settings} />}
         {faq && faqPage && <Faq faq={faq} title={plainHeading(faqPage)} href={v6href("/faq-1")} settings={settings} />}
         {cta && <Request s={cta} settings={settings} />}
       </div>
@@ -332,7 +332,7 @@ function Reviews({ settings }: { settings: SiteSettings }) {
     <section className="section on-dark bg-night">
       <div className="wrap">
         <Head title="Reviews" left dark />
-        <GoogleReviews tone="dark" cols={2} profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        <GoogleReviews tone="dark" row profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
       </div>
     </section>
   );

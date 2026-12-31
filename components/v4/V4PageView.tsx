@@ -190,7 +190,7 @@ function Trust({ settings }: { settings: SiteSettings }) {
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">Reviews</h2>
-        <GoogleReviews tone="light" profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
+        <GoogleReviews tone="light" row profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
       </div>
     </section>
   );
