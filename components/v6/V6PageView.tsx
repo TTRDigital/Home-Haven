@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { TRIAL_HERO, TRIAL_PAGE, TRIAL_PAIRS } from "@/components/v6/trial";
 import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, ListAtom, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
-import { galleryPhotos, pagePhoto } from "@/lib/photos";
+import { pagePhoto } from "@/lib/photos";
 import { hoursText, plainText, telHref } from "@/lib/site";
 import { GAF } from "@/content/updates";
 import { RichText } from "@/components/blocks/RichText";
@@ -50,8 +51,9 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
   }
   const inV6 = (a: Atom): Atom => (a._type === "btn" && a.href ? { ...a, href: v6href(a.href) } : a);
   const sections: Section[] = [...(rest.length ? [{ _key: `${first._key}-rest`, atoms: rest }] : []), ...others].map((x) => ({ ...x, atoms: x.atoms.map(inV6) }));
-  const photo = page.heroImage || pagePhoto();
-  const services = await serviceCards(settings, v6href);
+  const photo = (home ? TRIAL_HERO : TRIAL_PAGE[page.path]) || page.heroImage || pagePhoto();
+  const found = await serviceCards(settings, v6href);
+  const services = { ...found, cards: found.cards.map((c) => ({ ...c, photo: Object.entries(TRIAL_PAGE).find(([path]) => v6href(path) === c.href)?.[1] || c.photo })) };
   const label = [...settings.headerNav.flatMap((n) => n.children || []), ...settings.headerNav].find((n) => n.href === page.path)?.label || page.title;
   const badge = (settings.highlights || []).find((t) => /gaf/i.test(t));
   const roofing = /^\/(new-page$|roof-repairs$|roofing-)/.test(page.path);
@@ -70,7 +72,7 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
         <Hero lead={lead} image={photo} label={settings.areaServed.join(" · ")} settings={settings} home />
         <Band items={(settings.highlights || []).filter((t) => !/gaf|bbb/i.test(t))} why={why} />
         {about && <About s={about} why={why} settings={settings} />}
-        <Services label={services.label} cards={services.cards} />
+        <Services label={services.label} cards={services.cards} spare={pagePhoto()} />
         <OfferBands items={settings.offers || []} settings={settings} />
         <Feature cards={services.cards.filter((c) => /roof/i.test(c.title)).slice(0, 2)} more={about?.atoms.find(is("btn"))?.label} />
         {why && <Why s={why} />}
@@ -91,7 +93,7 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
     <div className="v6">
       <Hero lead={lead} image={photo} label={label} settings={settings} />
       <Band items={settings.highlights || []} />
-      {page.path === "/about" && <Services label={services.label} cards={services.cards} />}
+      {page.path === "/about" && <Services label={services.label} cards={services.cards} spare={pagePhoto()} />}
       {body.map((s) => <V5Section key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />)}
       {badge && roofing && <V5Certified title={badge} text={GAF} settings={settings} />}
       {page.path === "/contact-5" && <Area settings={settings} />}
@@ -190,26 +192,32 @@ function About({ s, why, settings }: { s: Section; why?: Section; settings: Site
 const ICONS: [RegExp, string][] = [[/repair/i, "repair"], [/roof/i, "chimney"], [/siding/i, "wall"], [/window/i, "design"], [/gutter/i, "ruler"], [/deck/i, "deck"], [/bath|shower/i, "pool"], [/kitchen/i, "kitchen"]];
 const iconFor = (title: string) => (ICONS.find(([re]) => re.test(title)) || [null, "hammer"])[1];
 
-/** Every service as a card: icon, arrow, name and opening words. */
-function Services({ label, cards }: { label: string; cards: Card[] }) {
+/** Every service as a photo card: the service's picture on top with its icon, then the name, opening words and an arrow. */
+function Services({ label, cards, spare }: { label: string; cards: Card[]; spare: ImgT | null }) {
   if (!cards.length) return null;
   return (
     <section className="section bg-white">
       <div className="wrap">
         <Head title={label} />
-        <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-3 lg:gap-4">
-          {cards.map((c, i) => (
-            <li key={c.href} data-reveal="" style={delay((i % 3) * 60)}>
-              <Link href={c.href} className="group flex h-full flex-col rounded-[10px] border border-rule bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_40px_-30px_rgb(15_17_21/0.5)] lg:p-7">
-                <span className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-night text-white transition-colors duration-300 group-hover:bg-accent"><Icon name={iconFor(c.title)} className="h-5 w-5" /></span>
-                  <Icon name="arrow" className="h-4 w-4 text-soft transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent" />
-                </span>
-                <span className="mt-5 text-[1rem] font-bold leading-tight text-ink lg:text-[1.15rem]">{c.title}</span>
-                {c.text && <span className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-body lg:text-[14.5px]">{c.text}</span>}
-              </Link>
-            </li>
-          ))}
+        <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4 lg:gap-5">
+          {cards.map((c, i) => {
+            const photo = c.photo || spare;
+            return (
+              <li key={c.href} data-reveal="" style={delay((i % 4) * 60)}>
+                <Link href={c.href} className="group flex h-full flex-col overflow-hidden rounded-[10px] border border-rule bg-white transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_24px_40px_-30px_rgb(15_17_21/0.5)]">
+                  <span className="relative block aspect-[4/3] overflow-hidden bg-night">
+                    {photo && <Img image={{ ...photo, alt: "" }} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}
+                    <span className="absolute bottom-0 left-0 grid h-10 w-10 place-items-center rounded-tr-[8px] bg-accent text-white lg:h-11 lg:w-11"><Icon name={iconFor(c.title)} className="h-5 w-5" /></span>
+                  </span>
+                  <span className="flex grow flex-col p-4 lg:p-5">
+                    <span className="font-serif text-[1.05rem] font-semibold uppercase leading-tight text-ink lg:text-[1.3rem]">{c.title}</span>
+                    {c.text && <span className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-body lg:text-[14.5px]">{c.text}</span>}
+                    <span className="mt-auto flex items-center gap-2 pt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.title}<Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" /></span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -307,7 +315,7 @@ function Steps({ s }: { s: Section }) {
 /** Before and after. Until the client sends real pairs, stand-in photos with a greyed copy as "before". */
 function Work({ settings }: { settings: SiteSettings }) {
   const real: Pair[] = settings.beforeAfter || [];
-  const pairs: Pair[] = real.length ? real : galleryPhotos().slice(0, 3).map((im) => ({ before: { ...im, alt: "" }, after: im, placeholder: true }));
+  const pairs: Pair[] = real.length ? real : TRIAL_PAIRS;
   if (!pairs.length) return null;
   return (
     <section className="section on-dark bg-coal">
