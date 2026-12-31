@@ -32,3 +32,14 @@ test("a review with no words keeps its name and stars, and a link that is not ht
 test("a place whose phone is not the business's phone is refused", () => {
   assert.throws(() => fromPlaces({ ...place, nationalPhoneNumber: "(203) 555-0100", internationalPhoneNumber: "+1 203-555-0100" }, "+12035073686"));
 });
+
+test("the review widget's page is read into name, stars, date and the full words", async () => {
+  const { fromWidget } = await import("../lib/reviews/widget.ts");
+  const html = `<div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" data-v-1><div itemprop="ratingValue" data-v-1>5.00</div><div itemprop="reviewCount" data-v-1>11</div></div>
+<div itemscope itemtype="https://schema.org/Review" class="hidden"><div itemprop="itemReviewed"><span itemprop="name">Biz</span></div><div itemprop="reviewRating"><div data-v-2 itemprop="ratingValue">5</div></div><div itemprop="author" itemscope><div itemprop="name" data-v-2>TEST A</div></div><div itemprop="datePublished">2026-12-19T13:05:31.799Z</div><div itemprop="reviewBody">Couldn&#39;t be happier &amp; more</div></div>`;
+  const d = fromWidget(html);
+  assert.equal(d.rating, 5);
+  assert.equal(d.count, 11);
+  assert.deepEqual(d.reviews, [{ name: "TEST A", stars: 5, date: "Dec 19, 2026", text: "Couldn't be happier & more" }]);
+  assert.throws(() => fromWidget("<html></html>"));
+});

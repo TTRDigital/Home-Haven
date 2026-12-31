@@ -6,6 +6,18 @@ import type { ReviewsData } from "@/lib/reviews/places";
 const Star = ({ on }: { on: boolean }) => <svg viewBox="0 0 20 20" className={`h-4 w-4 ${on ? "" : "opacity-25"}`} fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>;
 const Stars = ({ n }: { n: number }) => <span role="img" aria-label={`${n} out of 5 stars`} className="flex gap-0.5 text-accent">{[1, 2, 3, 4, 5].map((k) => <Star key={k} on={k <= n} />)}</span>;
 
+/** A review's words. Long ones show their first lines with a "More" button that opens the rest; nothing is cut from the page. */
+function Words({ text, className, more }: { text: string; className: string; more: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 330;
+  return (
+    <>
+      <p className={`mt-4 whitespace-pre-line break-words text-[15px] leading-[1.7] ${className} ${long && !open ? "line-clamp-5" : ""}`}>{text}</p>
+      {long && <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={`mt-2 text-[12px] font-bold uppercase tracking-[0.12em] underline underline-offset-4 ${more}`}>{open ? "Less" : "More"}</button>}
+    </>
+  );
+}
+
 /**
  * The company's Google reviews, asked for from /api/reviews when the visitor scrolls near this block, so the
  * page itself stays fast and Google is only called for people who actually reach the reviews. Names, stars,
@@ -43,7 +55,7 @@ export function GoogleReviews({ tone, profileUrl, reviewUrl, cols = 3 }: { tone:
           <span className={`font-serif text-[2.4rem] font-semibold leading-none ${strong}`}>{data.rating.toFixed(1)}</span>
           <span>
             <Stars n={Math.round(data.rating)} />
-            <span className={`mt-1.5 block text-[12.5px] font-semibold ${body}`}>{typeof data.count === "number" ? `${data.count} reviews on ` : ""}<span translate="no" className="whitespace-nowrap">Google Maps</span></span>
+            <span className={`mt-1.5 block text-[12.5px] font-semibold ${body}`}>{typeof data.count === "number" ? `${data.count} reviews on ` : ""}<span translate="no" className="whitespace-nowrap">{live ? "Google Maps" : "Google"}</span></span>
           </span>
         </a>
       )}
@@ -54,7 +66,7 @@ export function GoogleReviews({ tone, profileUrl, reviewUrl, cols = 3 }: { tone:
             <li key={i} className={`flex flex-col justify-between gap-6 rounded-[12px] p-5 lg:p-7 ${card}`}>
               <div>
                 <Stars n={r.stars} />
-                {r.text && <p className={`mt-4 whitespace-pre-line break-words text-[15px] leading-[1.7] ${body}`}>{r.text}</p>}
+                {r.text && <Words text={r.text} className={body} more={strong} />}
               </div>
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the reviewer's own Google picture, shown as Google serves it */}

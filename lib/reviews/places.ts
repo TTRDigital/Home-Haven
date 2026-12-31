@@ -7,7 +7,7 @@
  * (ReviewsData) and switch on GOOGLE_REVIEWS_SOURCE in lib/reviews/index.ts. Nothing else changes.
  */
 export type Review = { name: string; profileUrl?: string; photoUrl?: string; stars: number; date?: string; text: string; url?: string };
-export type ReviewsData = { source: "google" | "fallback"; rating?: number; count?: number; mapsUrl?: string; reviews: Review[] };
+export type ReviewsData = { source: "google" | "widget" | "fallback"; rating?: number; count?: number; mapsUrl?: string; reviews: Review[] };
 
 const API = "https://places.googleapis.com/v1";
 const FIELDS = "id,displayName,rating,userRatingCount,reviews,googleMapsUri,nationalPhoneNumber,internationalPhoneNumber";

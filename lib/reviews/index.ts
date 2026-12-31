@@ -1,5 +1,6 @@
 import fallback from "@/content/google-reviews-fallback.json";
 import { placesReviews, type Review, type ReviewsData } from "./places";
+import { widgetReviews } from "./widget";
 
 export type { Review, ReviewsData };
 
@@ -10,7 +11,15 @@ export function fallbackReviews(): ReviewsData {
 }
 
 /** The reviews for the page: Google's live answer, or the saved fallback (with the error logged) when that fails. */
-export async function getReviews(business: { name: string; town: string; phone: string }): Promise<ReviewsData> {
+export async function getReviews(business: { name: string; town: string; phone: string; widgetId?: string }): Promise<ReviewsData> {
+  // First choice: the company's own reputation tool, which already holds its Google reviews
+  if (business.widgetId) {
+    try {
+      return await widgetReviews(business.widgetId);
+    } catch (err) {
+      console.error("[reviews] Review widget request failed:", err instanceof Error ? err.message : "unknown error");
+    }
+  }
   const key = process.env.GOOGLE_PLACES_API_KEY?.trim();
   if (!key) return fallbackReviews();
   try {
