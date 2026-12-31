@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
 import { galleryPhotos, pagePhoto } from "@/lib/photos";
@@ -180,28 +181,16 @@ export function Work({ settings }: { settings: SiteSettings }) {
 }
 
 /** Stand-ins that show where reviews go. Never shown once real reviews are in the settings. */
-const REVIEW_SLOTS = [0, 1, 2].map(() => ({ name: "Customer name", text: "A real customer review goes here, word for word.", source: "Google" }));
 
 /** Trust: the confirmed credentials as tiles, then customer reviews. */
 function Trust({ settings }: { settings: SiteSettings }) {
-  const real = settings.reviews || [];
-  const reviews = real.length ? real : REVIEW_SLOTS;
+  if (!settings.google) return null;
   return (
     <section className="section bg-paper">
       <div className="wrap">
         <Dash />
         <h2 className="h2" data-reveal="">Reviews</h2>
-        <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-          {reviews.map((r, i) => (
-            <li key={i} className={`flex w-[84%] shrink-0 snap-center flex-col justify-between gap-7 rounded-[22px] bg-white p-6 ring-1 ring-rule md:w-auto lg:p-8 ${real.length ? "" : "border-2 border-dashed border-rule ring-0"}`}>
-              <div>
-                <p aria-hidden="true" className="flex gap-1 text-accent">{[0, 1, 2, 3, 4].map((k) => <svg key={k} viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.500 7.700l5.900-.8z" /></svg>)}</p>
-                <p className={`mt-5 text-[16px] leading-[1.7] ${real.length ? "text-ink" : "text-soft"}`}>{r.text}</p>
-              </div>
-              <p className="font-serif text-[15px] font-semibold text-ink">{r.name}{r.source && <span className="ml-2 font-sans text-[13px] font-normal text-soft">{r.source}</span>}</p>
-            </li>
-          ))}
-        </ul>
+        <GoogleReviews tone="light" profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
       </div>
     </section>
   );

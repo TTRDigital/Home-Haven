@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { ReviewsData } from "@/lib/reviews/places";
+
+const Star = ({ on }: { on: boolean }) => <svg viewBox="0 0 20 20" className={`h-4 w-4 ${on ? "" : "opacity-25"}`} fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>;
+const Stars = ({ n }: { n: number }) => <span role="img" aria-label={`${n} out of 5 stars`} className="flex gap-0.5 text-accent">{[1, 2, 3, 4, 5].map((k) => <Star key={k} on={k <= n} />)}</span>;
+
+/**
+ * The company's Google reviews, asked for from /api/reviews when the visitor scrolls near this block, so the
+ * page itself stays fast and Google is only called for people who actually reach the reviews. Names, stars,
+ * dates and words are shown exactly as Google returns them (React escapes the text). Each review links to
+ * itself on Google Maps and names its author, and the block is marked "Google Maps", as Google requires.
+ */
+export function GoogleReviews({ tone, profileUrl, reviewUrl, cols = 3 }: { tone: "light" | "dark"; profileUrl: string; reviewUrl: string; cols?: 2 | 3 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<ReviewsData | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      fetch("/api/reviews", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then(setData).catch(() => setFailed(true));
+    }, { rootMargin: "500px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const dark = tone === "dark";
+  const card = dark ? "border border-white/12 bg-coal" : "bg-white ring-1 ring-rule";
+  const strong = dark ? "text-white" : "text-ink";
+  const body = dark ? "text-white/85" : "text-body";
+  const quiet = dark ? "text-white/60" : "text-soft";
+  const all = data?.mapsUrl || profileUrl;
+  const live = data?.source === "google";
+  const waiting = !data && !failed;
+  return (
+    <div ref={box}>
+      {typeof data?.rating === "number" && (
+        <a href={all} target="_blank" rel="noopener noreferrer" className={`mt-7 inline-flex items-center gap-4 rounded-[10px] px-5 py-4 ${card}`}>
+          <span className={`font-serif text-[2.4rem] font-semibold leading-none ${strong}`}>{data.rating.toFixed(1)}</span>
+          <span>
+            <Stars n={Math.round(data.rating)} />
+            <span className={`mt-1.5 block text-[12.5px] font-semibold ${body}`}>{typeof data.count === "number" ? `${data.count} reviews on ` : ""}<span translate="no" className="whitespace-nowrap">Google Maps</span></span>
+          </span>
+        </a>
+      )}
+      {waiting && <ul aria-hidden="true" className={`mt-7 grid gap-3 lg:gap-4 ${cols === 3 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>{[0, 1, 2].slice(0, cols).map((k) => <li key={k} className={`h-44 animate-pulse rounded-[12px] ${card}`} />)}</ul>}
+      {!!data?.reviews.length && (
+        <ul className={`mt-7 grid gap-3 lg:gap-4 ${cols === 3 ? "md:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+          {data.reviews.map((r, i) => (
+            <li key={i} className={`flex flex-col justify-between gap-6 rounded-[12px] p-5 lg:p-7 ${card}`}>
+              <div>
+                <Stars n={r.stars} />
+                {r.text && <p className={`mt-4 whitespace-pre-line break-words text-[15px] leading-[1.7] ${body}`}>{r.text}</p>}
+              </div>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the reviewer's own Google picture, shown as Google serves it */}
+                {r.photoUrl && <img src={r.photoUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" className="h-10 w-10 shrink-0 rounded-full" />}
+                <p className="min-w-0 text-[13px] leading-snug">
+                  {r.profileUrl ? <a href={r.profileUrl} target="_blank" rel="noopener noreferrer nofollow" className={`block truncate font-bold ${strong}`}>{r.name}</a> : <span className={`block truncate font-bold ${strong}`}>{r.name}</span>}
+                  <span className={quiet}>
+                    {r.date}
+                    {r.url && <>{r.date ? " · " : ""}<a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2">View on <span translate="no" className="whitespace-nowrap">Google Maps</span></a></>}
+                  </span>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-7 flex flex-wrap items-center gap-3">
+        <a href={reviewUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm">Leave a review</a>
+        <a href={all} target="_blank" rel="noopener noreferrer" className={`btn btn-sm ${dark ? "btn-ghost" : "btn-dark"}`}>See all reviews on Google</a>
+      </div>
+      {live && !!data?.reviews.length && <p className={`mt-4 text-[12px] ${quiet}`}>Reviews from <span translate="no" className="whitespace-nowrap">Google Maps</span>, shown in Google&rsquo;s order of relevance.</p>}
+    </div>
+  );
+}

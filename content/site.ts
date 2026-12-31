@@ -47,6 +47,8 @@ export const fallbackSettings: SiteSettings = {
     { title: "Winter special", text: "25% off roof installs this winter." },
     { title: "Referral program", text: "Refer a family member or friend. You get $350, and they get $350 toward their new roof." },
   ],
+  // The company's own Google links, given by TTR on 2026-12-31
+  google: { profileUrl: "https://share.google/e9tdKO9KZfTE5dRuX", reviewUrl: "https://g.page/r/CTH1rHj4YS1CEAE/review" },
   // Read from the company's public Google profile on 2026-12-30 (the page did not show the number of reviews)
   trust: [{ name: "Google", line: "Rated 5.0 on", strong: "Google Reviews", href: "https://www.google.com/maps?cid=4768575300259607857" }],
   highlights: ["GAF certified", "BBB listed", "Free estimates", "Financing available", "Family-owned and operated"],

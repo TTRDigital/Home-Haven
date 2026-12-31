@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "reviews:check": "node --experimental-strip-types --no-warnings scripts/reviews-check.ts",
     "seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
     "seed:dry": "node --experimental-strip-types --no-warnings scripts/seed.ts --dry-run",
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"

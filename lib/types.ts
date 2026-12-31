@@ -91,6 +91,8 @@ export type SiteSettings = {
   highlights?: string[];
   /** Current offers the client has confirmed, shown on the home page. */
   offers?: { title: string; text: string }[];
+  /** The company's Google profile: where "See all reviews" and "Leave a review" go. */
+  google?: { profileUrl: string; reviewUrl: string };
   /** Town and ZIP only, never a street address. */
   locality: string;
   region: string;

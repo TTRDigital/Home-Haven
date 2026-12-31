@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, ListAtom, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
 import { galleryPhotos, pagePhoto } from "@/lib/photos";
@@ -315,35 +316,15 @@ function Work({ settings }: { settings: SiteSettings }) {
   );
 }
 
-const REVIEW_SLOTS = [0, 1, 2, 3].map(() => ({ name: "Customer name", text: "A real customer review goes here, word for word.", source: "Google" }));
-const Stars = () => <span aria-hidden="true" className="flex gap-0.5 text-accent">{[0, 1, 2, 3, 4].map((k) => <svg key={k} viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>)}</span>;
 
 /** Reviews on a dark band, with the Google rating beside the heading and a link to the profile. */
 function Reviews({ settings }: { settings: SiteSettings }) {
-  const real = settings.reviews || [];
-  const reviews = real.length ? real : REVIEW_SLOTS;
-  const g = (settings.trust || [])[0];
-  const score = g ? (g.line.match(/[\d.]+/) || [""])[0] : "";
+  if (!settings.google) return null;
   return (
     <section className="section on-dark bg-night">
       <div className="wrap">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <Head title="Reviews" left dark />
-          {g && score && (
-            <a href={g.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 self-start rounded-[10px] border border-white/15 bg-coal px-5 py-4 lg:self-auto">
-              <span className="font-serif text-[2.4rem] font-semibold leading-none text-white">{score}</span>
-              <span><Stars /><span className="mt-1.5 block text-[12.5px] font-semibold text-white/80">{g.strong}</span></span>
-            </a>
-          )}
-        </div>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:gap-4">
-          {reviews.map((r, i) => (
-            <li key={i} className={`flex flex-col justify-between gap-6 rounded-[10px] bg-coal p-5 lg:p-7 ${real.length ? "border border-white/12" : "border-2 border-dashed border-white/20"}`}>
-              <div><Stars /><p className={`mt-4 text-[15px] leading-[1.7] ${real.length ? "text-white/90" : "italic text-white/50"}`}>{r.text}</p></div>
-              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-sand">{r.name}{r.source && <span className="ml-2 font-normal normal-case tracking-normal text-white/60">{r.source}</span>}</p>
-            </li>
-          ))}
-        </ul>
+        <Head title="Reviews" left dark />
+        <GoogleReviews tone="dark" cols={2} profileUrl={settings.google.profileUrl} reviewUrl={settings.google.reviewUrl} />
       </div>
     </section>
   );
