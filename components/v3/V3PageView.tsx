@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import type { Atom, BoxAtom, FaqAtom, Img as ImgT, Page, Section, SiteSettings } from "@/lib/types";
 import { pagePhoto } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
@@ -52,6 +53,7 @@ export async function V3PageView({ page, settings }: { page: Page; settings: Sit
       {kinds.cards.length > 0 && <Kinds label={kinds.label} items={kinds.cards} />}
       {offers.length > 0 && <Offers items={offers} settings={settings} />}
       {why && <View s={why} ctx={ctx} />}
+      {home && <ReviewsSection settings={settings} />}
       {sections.slice(cut).map((s) => <View key={s._key} s={s} ctx={ctx} />)}
     </div>
   );

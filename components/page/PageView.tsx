@@ -1,4 +1,5 @@
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { getPage } from "@/lib/content";
 import { galleryPhotos, pagePhoto, roofPhotos } from "@/lib/photos";
 import { plainText, telHref } from "@/lib/site";
@@ -49,6 +50,7 @@ export async function PageView({ page, settings }: { page: Page; settings: SiteS
       {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
       {home && <Gallery images={galleryPhotos()} />}
+      {home && <ReviewsSection settings={settings} />}
       {sections.slice(cut).map(view)}
     </>
   );

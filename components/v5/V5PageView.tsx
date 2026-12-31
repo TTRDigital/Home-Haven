@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import type { Atom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { galleryPhotos, pagePhoto } from "@/lib/photos";
 import { telHref } from "@/lib/site";
@@ -62,6 +63,7 @@ export async function V5PageView({ page, settings }: { page: Page; settings: Sit
       {why && <V5Section s={why} ctx={{ settings, photo, index: 0 }} />}
       {home && <GalleryBlock />}
       {home && <Work settings={settings} />}
+      {home && <ReviewsSection settings={settings} />}
       {home && <V5Offers items={settings.offers || []} settings={settings} />}
       {page.path === "/contact-5" && <Towns settings={settings} />}
       {!explorer && <More label={services.label} cards={services.cards.filter((c) => c.href !== here)} />}

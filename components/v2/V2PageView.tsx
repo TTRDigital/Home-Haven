@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import type { Atom, FaqAtom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings, TextAtom } from "@/lib/types";
 import { getPage } from "@/lib/content";
 import { galleryPhotos, pagePhoto } from "@/lib/photos";
@@ -57,6 +58,7 @@ export async function V2PageView({ page, settings }: { page: Page; settings: Sit
       {services.cards.length > 0 && <Services label={services.label} cards={services.cards} />}
       {why && <SectionView s={why} ctx={{ settings, photo, index: 0 }} />}
       {home && <Gallery images={galleryPhotos()} />}
+      {home && <ReviewsSection settings={settings} />}
       {home && faq && faqPage && <FaqTeaser faq={faq} title={plainHeading(faqPage)} />}
       {sections.slice(cut).map(view)}
     </div>
