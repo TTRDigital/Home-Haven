@@ -71,7 +71,7 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
       <div className="v6">
         <Hero lead={lead} image={photo} label={settings.areaServed.join(" · ")} settings={settings} home />
         <Band items={(settings.highlights || []).filter((t) => !/gaf|bbb/i.test(t))} why={why} />
-        <Services label={services.label} cards={services.cards} spare={pagePhoto()} />
+        <Services label={services.label} cards={services.cards} spare={pagePhoto()} more={about?.atoms.find(is("btn"))?.label} />
         <OfferBands items={settings.offers || []} settings={settings} />
         <Feature cards={services.cards.filter((c) => /roof/i.test(c.title)).slice(0, 2)} more={about?.atoms.find(is("btn"))?.label} />
         {why && <Why s={why} />}
@@ -88,6 +88,9 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
 
   const cut = sections.findIndex((s) => layoutOf(s) === "cta");
   const body = cut < 0 ? sections : sections.slice(0, cut);
+  // Service pages close with the home page's reasons and the reviews, so a short page still reads as a full one
+  const service = services.cards.some((c) => c.href === here);
+  const innerWhy = service && !body.some((x) => layoutOf(x) === "why") ? await homeWhy() : undefined;
   let lists = 0;
   return (
     <div className="v6">
@@ -97,7 +100,10 @@ export async function V6PageView({ page, settings }: { page: Page; settings: Sit
       {body.map((s) => <V5Section key={s._key} s={s} ctx={{ settings, photo, index: layoutOf(s) === "points" ? lists++ : 0 }} />)}
       {badge && roofing && <V5Certified title={badge} text={GAF} settings={settings} />}
       {page.path === "/contact-5" && <Area settings={settings} />}
+      {service && innerWhy && <Why s={innerWhy} />}
+      {roofing && <Work settings={settings} />}
       {page.path !== "/about" && <More label={services.label} cards={services.cards.filter((c) => c.href !== here)} />}
+      {(service || page.path === "/about") && <Reviews settings={settings} />}
       {cta && <Request s={cta} settings={settings} />}
     </div>
   );
@@ -193,7 +199,7 @@ const ICONS: [RegExp, string][] = [[/repair/i, "repair"], [/roof/i, "chimney"], 
 const iconFor = (title: string) => (ICONS.find(([re]) => re.test(title)) || [null, "hammer"])[1];
 
 /** Every service as a photo card: the service's picture on top with its icon, then the name, opening words and an arrow. */
-function Services({ label, cards, spare }: { label: string; cards: Card[]; spare: ImgT | null }) {
+function Services({ label, cards, spare, more }: { label: string; cards: Card[]; spare: ImgT | null; more?: string }) {
   if (!cards.length) return null;
   return (
     <section className="section bg-white">
@@ -212,7 +218,7 @@ function Services({ label, cards, spare }: { label: string; cards: Card[]; spare
                   <span className="flex grow flex-col p-4 lg:p-5">
                     <span className="font-serif text-[1.05rem] font-semibold uppercase leading-tight text-ink lg:text-[1.3rem]">{c.title}</span>
                     {c.text && <span className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-body lg:text-[14.5px]">{c.text}</span>}
-                    <span className="mt-auto flex items-center gap-2 pt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{c.title}<Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" /></span>
+                    <span className="mt-auto flex items-center gap-2 pt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">{more || c.title}<Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" /></span>
                   </span>
                 </Link>
               </li>
@@ -380,7 +386,7 @@ function Request({ s, settings }: { s: Section; settings: SiteSettings }) {
   return (
     <section id="form" className="section bg-paper">
       <div className="wrap grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5">
-        <div className="on-dark rounded-[10px] bg-night p-6 lg:p-10">
+        <div className="on-dark rounded-[10px] bg-night p-6 lg:sticky lg:top-32 lg:self-start lg:p-10">
           <span aria-hidden="true" className="block h-[3px] w-10 bg-accent" />
           {h && <h2 className="h2 mt-5 !text-[clamp(1.9rem,3vw,2.6rem)]">{h.text}</h2>}
           <div className="mt-4 grid gap-3 text-[15px] leading-[1.7] text-white/75">{texts.map((t) => <RichText key={t._key} value={t.body} />)}</div>
